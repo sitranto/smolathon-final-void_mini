@@ -12,4 +12,9 @@ public class SensorDataService(ISensorDataReadRepository sensorDataReadRepositor
 
         return routes;
     }
+    
+    public async Task<List<string>> GetAllCarId(CancellationToken cancellationToken)
+    {
+        return await sensorDataReadRepository.GetAllCarId(cancellationToken);
+    }
 }

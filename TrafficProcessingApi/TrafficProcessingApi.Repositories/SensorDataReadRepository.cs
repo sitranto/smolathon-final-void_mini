@@ -1,4 +1,3 @@
-using System.Threading.Channels;
 using Microsoft.EntityFrameworkCore;
 using TrafficProcessingApi.Context.Contracts;
 using TrafficProcessingApi.Entities;
@@ -78,5 +77,13 @@ public class SensorDataReadRepository(IReader reader) : ISensorDataReadRepositor
             .ToList();
 
         return result;
+    }
+    
+    public Task<List<string>> GetAllCarId(CancellationToken cancellationToken)
+    {
+        return reader.Read<SensorData>()
+            .Select(s => s.CarId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
     }
 }
