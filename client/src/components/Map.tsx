@@ -4,8 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import maplibregl, {GeoJSONSource, LngLatBoundsLike} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {GeoJSON} from "geojson";
+import constants from "@/lib/constants.json"
 
-const OSRM_HOST = 'https://router.project-osrm.org' // TODO ЗАМЕНИТЬ НА СЕЛФ ХОСТ ОБЯЗАТЕЛЬНО + ВЫНЕСТИ В СТАТИЧЕСКИЕ ДАННЫЕ
+const OSRM_HOST = constants.OSRMUrl;
 
 const sensors = [ // TODO резолв с api
     { id: 'D1', name: 'Сенсор 1', lat: 54.789358814745, lon: 32.035550306418 },
