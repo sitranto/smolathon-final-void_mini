@@ -3,6 +3,6 @@ services:
     image: osrm/osrm-backend:latest
     command: osrm-routed --algorithm mld /data/map.osrm
     volumes:
-      - ./data:/data
+      - ./data:/data:Z
     ports:
       - "5678:5000"
