@@ -1,9 +1,9 @@
-import {Map} from "@/components/Map";
+import TrafficFlowAnalysis from "@/widgets/TrafficFlowAnalysis";
 
-export default function Home() {
+export default function App() {
   return (
-      <>
-          <Map/>
-      </>
+      <div className="min-h-screen">
+        <TrafficFlowAnalysis/>
+      </div>
   );
 }
