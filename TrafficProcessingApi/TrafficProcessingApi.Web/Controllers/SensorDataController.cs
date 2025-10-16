@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using TrafficProcessingApi.Common.Mvc.Attributes;
 using TrafficProcessingApi.Repositories.Contracts.Models;
@@ -16,7 +15,7 @@ public class SensorDataController(ISensorDataService sensorDataService) : Contro
     /// <summary>
     /// Получить n самых жареных маршрутов
     /// </summary>
-    [HttpGet("routes")]
+    [HttpGet("Routes")]
     [ApiOk(typeof(List<RouteInfo>))]
     public async Task<IActionResult> GetRoutes(DateTime from, DateTime to, int topN, CancellationToken cancellationToken)
     {
@@ -28,7 +27,7 @@ public class SensorDataController(ISensorDataService sensorDataService) : Contro
     /// <summary>
     /// Получить все идентификаторы АВТОМОБИИИИЛЬ
     /// </summary>
-    [HttpGet("/cars")]
+    [HttpGet("Cars")]
     public async Task<IActionResult> GetAllCarId(CancellationToken cancellationToken)
     {
         return Ok(await sensorDataService.GetAllCarId(cancellationToken));
