@@ -175,7 +175,7 @@ function ScenarioTwo() {
 
                     <Separator/>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         <div className="p-4 bg-blue-50 rounded-lg">
                             <div className="text-sm text-gray-600 mb-1">Всего найдено</div>
                             <div className="text-2xl font-bold text-blue-600">{coMovementResults.length}</div>
@@ -188,14 +188,6 @@ function ScenarioTwo() {
                             <div className="text-sm text-gray-600 mb-1">Отфильтровано</div>
                             <div className="text-2xl font-bold text-purple-600">
                                 {coMovementResults.length - filteredCoMovement.length}
-                            </div>
-                        </div>
-                        <div className="p-4 bg-orange-50 rounded-lg">
-                            <div className="text-sm text-gray-600 mb-1">Эффективность</div>
-                            <div className="text-2xl font-bold text-orange-600">
-                                {coMovementResults.length > 0
-                                    ? Math.round((filteredCoMovement.length / coMovementResults.length) * 100)
-                                    : 0}%
                             </div>
                         </div>
                     </div>
