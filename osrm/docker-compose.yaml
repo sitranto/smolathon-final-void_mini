@@ -1,0 +1,8 @@
+services:
+  osrm:
+    image: osrm/osrm-backend:latest
+    command: osrm/routed --algorithm mld /data/map.osrm
+    volumes:
+      - ./data:/data
+    ports:
+      - "5678:5000"
