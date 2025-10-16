@@ -8,6 +8,13 @@ namespace TrafficProcessingApi.Repositories;
 
 public class SensorDataReadRepository(IReader reader) : ISensorDataReadRepository, IRepositoriesAnchor
 {
+    public Task<List<string>> GetAllCarId(CancellationToken cancellationToken)
+    {
+        return reader.Read<SensorData>()
+            .Select(s => s.CarId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
     public async Task<List<RouteInfo>> GetPopularRoutesOptimizedAsync(DateTime startTime, DateTime endTime, int topN)
     {
         var carRoutes = await reader.Read<SensorData>()

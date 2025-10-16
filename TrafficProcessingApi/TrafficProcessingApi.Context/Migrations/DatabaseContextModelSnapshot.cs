@@ -66,6 +66,9 @@ namespace TrafficProcessingApi.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CarId")
+                        .IsUnique();
+
                     b.HasIndex("SensorId");
 
                     b.ToTable("SensorData", (string)null);
