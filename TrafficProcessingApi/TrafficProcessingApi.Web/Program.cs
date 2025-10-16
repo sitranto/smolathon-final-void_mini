@@ -110,7 +110,6 @@ public class Program
             app.UseCors("debugPolicy");
         }
 
-        app.UseHttpsRedirection();
         app.MapControllers();
 
         await app.RunAsync();
