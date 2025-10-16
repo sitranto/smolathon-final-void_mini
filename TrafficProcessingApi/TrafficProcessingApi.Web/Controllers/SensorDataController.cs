@@ -2,15 +2,16 @@ using Microsoft.AspNetCore.Mvc;
 using TrafficProcessingApi.Common.Mvc.Attributes;
 using TrafficProcessingApi.Repositories.Contracts.Models;
 using TrafficProcessingApi.Services.Contracts;
+using TrafficProcessingApi.Services.Contracts.Models;
 
 namespace TrafficProcessingApi.Web.Controllers;
 
 /// <summary>
-/// Работа с данными с датчиков
+/// Контроллер для работы с данными сенсора
 /// </summary>
 [ApiController]
 [Route("[controller]")]
-public class SensorDataController(ISensorDataService sensorDataService) : ControllerBase
+public class SensorDataController(ISensorDataService sensorDataService, ICompanionsService companionsService) : ControllerBase
 {
     /// <summary>
     /// Получить n самых жареных маршрутов
@@ -27,9 +28,22 @@ public class SensorDataController(ISensorDataService sensorDataService) : Contro
     /// <summary>
     /// Получить все идентификаторы АВТОМОБИИИИЛЬ
     /// </summary>
+    [ApiOk(typeof(ICollection<string>))]
     [HttpGet("Cars")]
     public async Task<IActionResult> GetAllCarId(CancellationToken cancellationToken)
     {
         return Ok(await sensorDataService.GetAllCarId(cancellationToken));
     }
+    
+    /// <summary>
+    /// Получить попутчиков указанного ТС
+    /// </summary>
+    [HttpGet("Companions")]
+    [ApiOk(typeof(ICollection<CompanionResult>))]
+    public async Task<IActionResult> GetCompanions(string carId, CancellationToken cancellationToken)
+    {
+        var result = await companionsService.FindCompanionsAsync(carId, cancellationToken);
+        return Ok(result);
+    }
+
 }
