@@ -15,6 +15,12 @@ public class SensorDataReadRepository(IReader reader) : ISensorDataReadRepositor
             .Distinct()
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<List<SensorData>> GetAll(CancellationToken cancellationToken)
+    {
+        return await reader.Read<SensorData>().ToListAsync(cancellationToken); 
+    }
+
     public async Task<List<RouteInfo>> GetPopularRoutesOptimizedAsync(DateTime startTime, DateTime endTime, int topN)
     {
         var carRoutes = await reader.Read<SensorData>()
