@@ -1,7 +1,9 @@
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using TrafficProcessingApi.Common.Mvc;
+using TrafficProcessingApi.Context;
 using TrafficProcessingApi.Web.Extensions;
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
@@ -13,16 +15,26 @@ public class Program
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
+        var connectionString = builder.Configuration.GetConnectionString("DbConnection");
+        
+        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+        AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
+        var dbContextOpts = new DbContextOptionsBuilder<DatabaseContext>().UseNpgsql(connectionString).Options;
+        builder.Services.AddSingleton(dbContextOpts);
+        
         if (args.Contains("--migrate"))
         {
             Console.WriteLine("Выполнение миграций");
+            
+            var context = new DatabaseContext(dbContextOpts);
+            await context.Database.MigrateAsync();
             
             Console.WriteLine("Выполнено!");
             return;
         }
         
         builder.Services.ConfigureAuth(builder.Configuration);
+        builder.Services.ConfigureLayers();
         builder.Services.AddCommon();
         builder.Services.RegisterAutoMapper();
         builder.Services.AddSwaggerGen(options =>
@@ -103,7 +115,4 @@ public class Program
 
         await app.RunAsync();
     }
-
-//    private static DbContextOptions<T> BuildOptions<T>(string connectionString) where T : DbContextBase 
-        //=> new DbContextOptionsBuilder<T>().UseNpgsql(connectionString).Options;
 }

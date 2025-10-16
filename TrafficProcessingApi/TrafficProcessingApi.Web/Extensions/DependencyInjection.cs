@@ -2,6 +2,11 @@ using System.Text;
 using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using TrafficProcessingApi.Common.Mvc.Extensions;
+using TrafficProcessingApi.Context;
+using TrafficProcessingApi.Context.Contracts;
+using TrafficProcessingApi.Repositories;
+using TrafficProcessingApi.Services;
 
 namespace TrafficProcessingApi.Web.Extensions;
 
@@ -38,7 +43,7 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection ConfigureAuth(this IServiceCollection services, IConfiguration configuration)
     {
-        var secret = configuration.GetSection("JwtSecret").Get<string>()!;
+        var secret = configuration["Secret"]!;
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
         {
@@ -53,5 +58,15 @@ public static class DependencyInjection
         });
 
         return services;
+    }
+
+    public static void ConfigureLayers(this IServiceCollection services)
+    {
+        services.RegisterAssemblyInterfacesAssignableTo<IRepositoriesAnchor>(ServiceLifetime.Scoped);
+        services.RegisterAssemblyInterfacesAssignableTo<IServicesAnchor>(ServiceLifetime.Scoped);
+
+        services.AddScoped<DatabaseContext>();
+        services.AddScoped<IReader>(provider => provider.GetRequiredService<DatabaseContext>());
+        services.AddScoped<IWriter>(provider => provider.GetRequiredService<DatabaseContext>());
     }
 }

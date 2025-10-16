@@ -24,6 +24,9 @@
 
     <ItemGroup>
       <ProjectReference Include="..\TrafficProcessingApi.Common.Mvc\TrafficProcessingApi.Common.Mvc.csproj" />
+      <ProjectReference Include="..\TrafficProcessingApi.Context\TrafficProcessingApi.Context.csproj" />
+      <ProjectReference Include="..\TrafficProcessingApi.Repositories\TrafficProcessingApi.Repositories.csproj" />
+      <ProjectReference Include="..\TrafficProcessingApi.Services\TrafficProcessingApi.Services.csproj" />
     </ItemGroup>
 
 </Project>
