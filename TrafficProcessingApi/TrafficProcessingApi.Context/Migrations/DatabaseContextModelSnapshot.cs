@@ -24,9 +24,8 @@ namespace TrafficProcessingApi.Context.Migrations
 
             modelBuilder.Entity("TrafficProcessingApi.Entities.Sensor", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("Latitude")
                         .HasColumnType("numeric");
@@ -34,12 +33,8 @@ namespace TrafficProcessingApi.Context.Migrations
                     b.Property<decimal>("Longitude")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("SpeedLimit")
-                        .HasColumnType("numeric");
+                    b.Property<int>("SpeedLimit")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Stripes")
                         .HasColumnType("integer");

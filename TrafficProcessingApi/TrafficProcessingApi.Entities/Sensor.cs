@@ -1,16 +1,14 @@
-using TrafficProcessingApi.Common.Entities.Contracts;
-
 namespace TrafficProcessingApi.Entities;
 
-public class Sensor : EntityBase
+public class Sensor
 {
-    public string Name { get; set; } = string.Empty;
+    public string Id { get; set; } = string.Empty;
 
     public decimal Latitude { get; set; }
     
     public decimal Longitude { get; set; }
     
-    public decimal SpeedLimit { get; set; }
+    public int SpeedLimit { get; set; }
 
     public int Stripes { get; set; }
 }

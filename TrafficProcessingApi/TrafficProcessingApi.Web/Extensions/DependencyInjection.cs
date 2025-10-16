@@ -68,5 +68,7 @@ public static class DependencyInjection
         services.AddScoped<DatabaseContext>();
         services.AddScoped<IReader>(provider => provider.GetRequiredService<DatabaseContext>());
         services.AddScoped<IWriter>(provider => provider.GetRequiredService<DatabaseContext>());
+
+        services.AddSingleton<Profile, ApiProfile>();
     }
 }
