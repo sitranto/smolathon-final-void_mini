@@ -9,4 +9,8 @@ public class SensorData : EntityBase
     public string CarId { get; set; } = string.Empty;
 
     public decimal Speed { get; set; }
+
+    public string SensorId { get; set; } = null!;
+
+    public Sensor Sensor { get; set; } = null!;
 }

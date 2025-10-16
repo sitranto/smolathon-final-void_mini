@@ -54,6 +54,10 @@ namespace TrafficProcessingApi.Context.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("SensorId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<decimal>("Speed")
                         .HasColumnType("numeric");
 
@@ -62,7 +66,20 @@ namespace TrafficProcessingApi.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SensorId");
+
                     b.ToTable("SensorData", (string)null);
+                });
+
+            modelBuilder.Entity("TrafficProcessingApi.Entities.SensorData", b =>
+                {
+                    b.HasOne("TrafficProcessingApi.Entities.Sensor", "Sensor")
+                        .WithMany()
+                        .HasForeignKey("SensorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sensor");
                 });
 #pragma warning restore 612, 618
         }
