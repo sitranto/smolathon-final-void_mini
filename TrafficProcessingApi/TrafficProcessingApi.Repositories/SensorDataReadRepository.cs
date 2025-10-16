@@ -91,33 +91,4 @@ public class SensorDataReadRepository(IReader reader) : ISensorDataReadRepositor
     {
         return await reader.Read<SensorData>().ToListAsync(cancellationToken); 
     }
-
-    public async Task<List<RouteInfo>> GetPopularRoutesOptimizedAsync(DateTime startTime, DateTime endTime, int topN)
-    {
-        var carRoutes = await reader.Read<SensorData>()
-            .Where(r => r.Time >= startTime && r.Time <= endTime)
-            .GroupBy(r => r.CarId)
-            .Select(g => new
-            {
-                CarNumber = g.Key,
-                Route = g.OrderBy(r => r.Time)
-                    .Select(r => r.SensorId)
-                    .ToList()
-            })
-            .Where(x => x.Route.Count >= 2)
-            .ToListAsync();
-
-        var result = carRoutes
-            .GroupBy(x => string.Join("->", x.Route))
-            .Select(g => new RouteInfo
-            {
-                SensorIds = g.First().Route,
-                CarIds = g.Select(x => x.CarNumber).ToList()
-            })
-            .OrderByDescending(r => r.CarCount)
-            .Take(topN)
-            .ToList();
-
-        return result;
-    }   
 }
