@@ -29,6 +29,15 @@ const sensors = [ // TODO резолв с api
     { id: 'D18', name: 'Сенсор 18', lat: 54.780116112768, lon: 32.045275943653 }
 ]
 
+/**
+ * Рисует маршрут на карте {@link map} между всеми последовательно перечисленными
+ * сенсорами {@link selectedIds}. Использует для рисования OSRM,
+ * линк до которой указан в {@link constants}.
+ * @param selectedIds - массив последовательно выбранных id сенсоров, по которым проходит
+ * маршрут.
+ * @param sensors - массив объектов всех активных сенсоров в кластере.
+ * @param map - карта, на которой будет отрисован маршрут.
+ */
 async function drawRoute(selectedIds: string[], sensors: { id: string, name: string, lat: number, lon: number }[], map: maplibregl.Map) {
     const coords = selectedIds.map(id => {
         const s = sensors.find(x => x.id === id)
@@ -86,6 +95,10 @@ async function drawRoute(selectedIds: string[], sensors: { id: string, name: str
     map.fitBounds(bbox, { padding: 40 })
 }
 
+/**
+ * Клиентский компонент карты. Отображает карту open-source библиотеки maplibre-gl
+ * {@link maplibre-gl.Map}.
+ */
 function Map() {
     const mapContainer = useRef(null)
     const mapRef = useRef<maplibregl.Map | null>(null)
