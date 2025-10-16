@@ -39,28 +39,28 @@ function TrafficFlowAnalysis() {
                             <option value="scenario4">Сравнение периодов</option>
                         </select>
                     ) : (
-                        <TabsList className="flex justify-center bg-gray-200 rounded-full p-2 gap-2">
+                        <TabsList className="flex justify-center w-full bg-gray-200 rounded-full py-5 gap-2">
                             <TabsTrigger
                                 value="scenario1"
-                                className="min-w-max py-3.5 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
+                                className="min-w-max py-4 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
                             >
                                 Совместное движение
                             </TabsTrigger>
                             <TabsTrigger
                                 value="scenario2"
-                                className="min-w-max py-3.5 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
+                                className="min-w-max py-4 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
                             >
                                 Фильтрация
                             </TabsTrigger>
                             <TabsTrigger
                                 value="scenario3"
-                                className="min-w-max py-3.5 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
+                                className="min-w-max py-4 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
                             >
                                 Загруженные маршруты
                             </TabsTrigger>
                             <TabsTrigger
                                 value="scenario4"
-                                className="min-w-max py-3.5 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
+                                className="min-w-max py-4 px-6 text-sm font-medium !text-black rounded-full !border transition-colors duration-200 data-[state=active]:!bg-white"
                             >
                                 Сравнение периодов
                             </TabsTrigger>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import maplibregl, {GeoJSONSource, LngLatBoundsLike} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {GeoJSON} from "geojson";
@@ -56,12 +56,12 @@ async function drawRoute(selectedIds: string[], sensors: Sensor[], map: maplibre
     if (source) {
         source.setData(routeGeo)
     } else {
-        map.addSource('route', { type: 'geojson', data: routeGeo })
+        map.addSource('route', {type: 'geojson', data: routeGeo})
         map.addLayer({
             id: 'route-line',
             type: 'line',
             source: 'route',
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            layout: {'line-cap': 'round', 'line-join': 'round'},
             paint: {
                 'line-width': 5,
                 'line-color': '#1f78b4',
@@ -71,9 +71,9 @@ async function drawRoute(selectedIds: string[], sensors: Sensor[], map: maplibre
     }
 
     const coordsArr: [] = geometry.coordinates
-    const lons = coordsArr.map(c=> c[0]), lats = coordsArr.map(c=>c[1])
+    const lons = coordsArr.map(c => c[0]), lats = coordsArr.map(c => c[1])
     const bbox: LngLatBoundsLike = [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]]
-    map.fitBounds(bbox, { padding: 40 })
+    map.fitBounds(bbox, {padding: 40})
 }
 
 /**
@@ -114,7 +114,7 @@ function Map() {
                     properties: { id: s.id, name: s.id }
                 }))
             }
-            map.addSource('sensors', { type: 'geojson', data: sensorsGeo })
+            map.addSource('sensors', {type: 'geojson', data: sensorsGeo})
             map.addLayer({
                 id: 'sensors-circle',
                 type: 'circle',
@@ -175,24 +175,31 @@ function Map() {
 
         const source: GeoJSONSource = map.getSource('route') as GeoJSONSource
         if (source) {
-            source.setData({ type: 'FeatureCollection', features: [] })
+            source.setData({type: 'FeatureCollection', features: []})
         }
     }
 
     return (
-        <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: 8, background: '#1f2937', color: 'white', display: 'flex', gap: 12, alignItems: 'center' }}>
-                <strong>Smolensk routing demo</strong>
-                <div>Выбранные: {selectedIds.length ? selectedIds.join(' → ') : <em>нет</em>}</div>
-                <button onClick={handleDrawRoute} style={{ marginLeft: 'auto' }}>Построить маршрут</button>
-                <button onClick={handleClear}>Очистить</button>
+            <div style={{height: '100%', display: 'flex', flexDirection: 'column', border: 'gray-300', borderRadius: '40px'}}>
+                <div style={{
+                    padding: 8,
+                    background: '#1f2937',
+                    color: 'white',
+                    display: 'flex',
+                    gap: 12,
+                    alignItems: 'center'
+                }}>
+                    <strong>Smolensk routing demo</strong>
+                    <div>Выбранные: {selectedIds.length ? selectedIds.join(' → ') : <em>нет</em>}</div>
+                    <button onClick={handleDrawRoute} style={{marginLeft: 'auto'}}>Построить маршрут</button>
+                    <button onClick={handleClear}>Очистить</button>
+                </div>
+
+                <div ref={mapContainer} style={{flex: 1}}/>
+
+                <div style={{padding: 8, fontSize: 13}}>{status}</div>
             </div>
-
-            <div ref={mapContainer} style={{ flex: 1 }} />
-
-            <div style={{ padding: 8, fontSize: 13 }}>{status}</div>
-        </div>
     )
 }
 
-export { Map };
+export {Map};

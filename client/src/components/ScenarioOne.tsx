@@ -3,11 +3,12 @@
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/ui/Card";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/ui/Select";
 import {Button} from "@/ui/Button";
-import {Clock, GitBranch, MapPin, Play, Route, Timer} from "lucide-react";
 import {ScrollArea} from "@/ui/Scroll-area";
 import {Badge} from "@/ui/Badge";
-import {useState} from "react";
 import {generateVehicleTrack} from "@/utils";
+import {Map} from "@/components/Map";
+import {Clock, GitBranch, Play, Route, Timer} from "lucide-react";
+import {useState} from "react";
 
 type CoMovementResult = {
     vehicleId: number;
@@ -186,82 +187,9 @@ function ScenarioOne() {
 
             <div className="grid lg:grid-cols-3 pt-6 gap-6">
                 {/* Карта */}
-                <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle className="flex items-center">
-                            <MapPin className="w-5 h-5 mr-2"/>
-                            Визуализация треков на карте
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div
-                            className="relative w-full h-96 bg-gradient-to-br from-green-50 to-blue-50 rounded-lg border overflow-hidden">
-                            {/* Схематичная карта */}
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                                {/* Дороги */}
-                                <line x1="0" y1="30" x2="100" y2="30" stroke="#cbd5e1" strokeWidth="0.5"/>
-                                <line x1="0" y1="40" x2="100" y2="40" stroke="#94a3b8" strokeWidth="0.8"/>
-                                <line x1="0" y1="50" x2="100" y2="50" stroke="#64748b" strokeWidth="1"/>
-                                <line x1="30" y1="0" x2="30" y2="100" stroke="#cbd5e1" strokeWidth="0.5"/>
-                                <line x1="45" y1="0" x2="45" y2="100" stroke="#94a3b8" strokeWidth="0.8"/>
-                                <line x1="60" y1="0" x2="60" y2="100" stroke="#64748b" strokeWidth="1"/>
-
-                                {/* Треки совместного движения */}
-                                {targetVehicle && coMovementResults.length > 0 && coMovementResults.map((result, idx) => {
-                                    const nodes = result.matchingNodes;
-                                    return <g
-                                        key={`comovement-${idx}`}>{renderRouteLine(nodes, "#3b82f6", 1.5)}</g>;
-                                })}
-
-                                {/* Трек целевого ТС */}
-                                {targetVehicle && coMovementResults.length > 0 &&
-                                    renderRouteLine([1, 2, 3, 7, 10], "#ef4444", 2.5)
-                                }
-
-                                {/* Детекторы */}
-                                {detectorsData.map(detector => (
-                                    <g key={detector.id}>
-                                        <circle
-                                            cx={detector.x}
-                                            cy={detector.y}
-                                            r="2.5"
-                                            fill="#10b981"
-                                            stroke="#fff"
-                                            strokeWidth="0.5"
-                                        />
-                                        <text
-                                            x={detector.x}
-                                            y={detector.y - 3}
-                                            fontSize="3"
-                                            fill="#374151"
-                                            textAnchor="middle"
-                                        >
-                                            {detector.id}
-                                        </text>
-                                    </g>
-                                ))}
-                            </svg>
-
-                            {/* Легенда */}
-                            <div
-                                className="absolute bottom-4 left-4 bg-white rounded-lg shadow-md p-3 space-y-2">
-                                <div className="flex items-center space-x-2">
-                                    <div className="w-4 h-1 bg-red-500 rounded"></div>
-                                    <span className="text-xs text-gray-700">Целевое ТС</span>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <div className="w-4 h-1 bg-blue-500 rounded"></div>
-                                    <span className="text-xs text-gray-700">Совместное движение</span>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <div
-                                        className="w-3 h-3 rounded-full bg-green-500 border border-white"></div>
-                                    <span className="text-xs text-gray-700">Детекторы</span>
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                <div className="md:col-span-2">
+                    <Map/>
+                </div>
 
                 {/* Результаты */}
                 <Card>
