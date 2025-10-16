@@ -11,8 +11,10 @@ async function getAllCarsIds() {
     return await apiFetch<string[]>("/SensorData/Cars");
 }
 
-async function getAllCarCompanions() {
-    return await apiFetch<CompanionsData[]>("/SensorData/Companions");
+async function getAllCarCompanions(carId: string) {
+    return await apiFetch<CompanionsData[]>("/SensorData/Companions", {
+        body: JSON.stringify({ carId })
+    });
 }
 
 export { getMostLoadedRoutes };
