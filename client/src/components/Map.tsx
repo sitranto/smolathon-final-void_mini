@@ -5,29 +5,10 @@ import maplibregl, {GeoJSONSource, LngLatBoundsLike} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {GeoJSON} from "geojson";
 import constants from "@/lib/constants.json"
+import {Sensor} from "@/types/main";
+import {getAllSensors} from "@/api/SensorService/service";
 
 const OSRM_HOST = constants.OSRMUrl;
-
-const sensors = [ // TODO резолв с api
-    {id: 'D1', name: 'Сенсор 1', lat: 54.789358814745, lon: 32.035550306418},
-    {id: 'D2', name: 'Сенсор 2', lat: 54.780969625604, lon: 32.037309835532},
-    {id: 'D3', name: 'Сенсор 3', lat: 54.777677816468, lon: 32.051729391196},
-    {id: 'D4', name: 'Сенсор 4', lat: 54.776984769882, lon: 32.054647634604},
-    {id: 'D5', name: 'Сенсор 5', lat: 54.780103386015, lon: 32.057694624045},
-    {id: 'D6', name: 'Сенсор 6', lat: 54.783371179261, lon: 32.058335520619},
-    {id: 'D7', name: 'Сенсор 7', lat: 54.784310661667, lon: 32.061857412436},
-    {id: 'D8', name: 'Сенсор 8', lat: 54.790472293085, lon: 32.051600645163},
-    {id: 'D9', name: 'Сенсор 9', lat: 54.79042280581, lon: 32.043918798545},
-    {id: 'D10', name: 'Сенсор 10', lat: 54.789804209761, lon: 32.063273618796},
-    {id: 'D11', name: 'Сенсор 11', lat: 54.788690713022, lon: 32.051986883261},
-    {id: 'D12', name: 'Сенсор 12', lat: 54.78127899239, lon: 32.055892179587},
-    {id: 'D13', name: 'Сенсор 13', lat: 54.781105747281, lon: 32.05248040972},
-    {id: 'D14', name: 'Сенсор 14', lat: 54.780685006071, lon: 32.050270269492},
-    {id: 'D15', name: 'Сенсор 15', lat: 54.784620002897, lon: 32.051536272147},
-    {id: 'D16', name: 'Сенсор 16', lat: 54.783432119671, lon: 32.049133012869},
-    {id: 'D17', name: 'Сенсор 17', lat: 54.784026065645, lon: 32.044841478446},
-    {id: 'D18', name: 'Сенсор 18', lat: 54.780116112768, lon: 32.045275943653}
-]
 
 /**
  * Рисует маршрут на карте {@link map} между всеми последовательно перечисленными
@@ -38,16 +19,11 @@ const sensors = [ // TODO резолв с api
  * @param sensors - массив объектов всех активных сенсоров в кластере.
  * @param map - карта, на которой будет отрисован маршрут.
  */
-async function drawRoute(selectedIds: string[], sensors: {
-    id: string,
-    name: string,
-    lat: number,
-    lon: number
-}[], map: maplibregl.Map) {
+async function drawRoute(selectedIds: string[], sensors: Sensor[], map: maplibregl.Map) {
     const coords = selectedIds.map(id => {
         const s = sensors.find(x => x.id === id)
         if (!s) throw new Error('Sensor not found: ' + id)
-        return `${s.lon},${s.lat}`
+        return `${s.longitude},${s.latitude}`
     }).join(';')
 
     const url = `${OSRM_HOST}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false&overview=full`
@@ -109,6 +85,13 @@ function Map() {
     const mapRef = useRef<maplibregl.Map | null>(null)
     const [selectedIds, setSelectedIds] = useState<string[]>([])
     const [status, setStatus] = useState('')
+    const [sensors, setSensors] = useState<Sensor[]>([])
+
+    useEffect(() => {
+        getAllSensors().then(res => {
+            setSensors(res)
+        })
+    }, []);
 
     useEffect(() => {
         if (!mapContainer.current) return
@@ -127,8 +110,8 @@ function Map() {
                 type: 'FeatureCollection',
                 features: sensors.map(s => ({
                     type: 'Feature',
-                    geometry: {type: 'Point', coordinates: [s.lon, s.lat]},
-                    properties: {id: s.id, name: s.name}
+                    geometry: { type: 'Point', coordinates: [s.longitude, s.latitude] },
+                    properties: { id: s.id, name: s.id }
                 }))
             }
             map.addSource('sensors', {type: 'geojson', data: sensorsGeo})
@@ -164,7 +147,7 @@ function Map() {
         return () => {
             map.remove()
         }
-    }, [])
+    }, [sensors])
 
     const handleDrawRoute = async () => {
         if (!mapRef.current) return
