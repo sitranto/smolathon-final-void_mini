@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\TrafficProcessingApi.Entities\TrafficProcessingApi.Entities.csproj" />
+      <ProjectReference Include="..\TrafficProcessingApi.Repositories.Contracts\TrafficProcessingApi.Repositories.Contracts.csproj" />
     </ItemGroup>
 
 </Project>
