@@ -28,7 +28,7 @@ function ScenarioTwo() {
 
     useEffect(() => {
         if (isAnalyzing) {
-            getAllCarCompanions(targetVehicle!).then(res => {
+            getAllCarCompanions(targetVehicle!, minNodes, minDuration).then(res => {
                 setCompanions(res);
             })
             setIsAnalyzing(!isAnalyzing);
