@@ -43,9 +43,9 @@ public class SensorDataController(ISensorDataService sensorDataService,
     /// </summary>
     [HttpGet("Companions")]
     [ApiOk(typeof(ICollection<CompanionResult>))]
-    public async Task<IActionResult> GetCompanions(string carId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetCompanions(string carId, [FromQuery] Filter filter, CancellationToken cancellationToken)
     {
-        var result = await companionsService.FindCompanionsAsync(carId, cancellationToken);
+        var result = await companionsService.FindCompanionsAsync(carId,filter, cancellationToken);
         return Ok(result);
     }
     
@@ -56,11 +56,11 @@ public class SensorDataController(ISensorDataService sensorDataService,
     [ApiOk(typeof(ICollection<CompanionResult>))]
     [ApiNotFound(typeof(ErrorResponse))]
     [ApiBad]
-    public async Task<IActionResult> GetCompanions(IFormFile file, string carId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetCompanions(IFormFile file,[FromQuery] Filter filter, string carId, CancellationToken cancellationToken)
     {
         var stream = file.OpenReadStream();
         var result = await parser.ParseAsync(stream, cancellationToken);
-        var results = await companionsService.FindCompanionsFromCollectionAsync(carId,result, cancellationToken);
+        var results = await companionsService.FindCompanionsFromCollectionAsync(carId,filter, result, cancellationToken);
         return Ok(results);
     }
 

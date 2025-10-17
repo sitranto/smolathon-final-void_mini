@@ -2,27 +2,28 @@
 using TrafficProcessingApi.Repositories.Contracts;
 using TrafficProcessingApi.Services.Contracts;
 using TrafficProcessingApi.Services.Contracts.Models;
+using TrafficProcessingApi.Web.Controllers.Models;
 
 namespace TrafficProcessingApi.Services;
 
 public class CompanionService(ISensorDataReadRepository sensorDataReadRepository) : ICompanionsService, IServicesAnchor
 {
-    public async Task<List<CompanionResult>> FindCompanionsAsync(string carId, CancellationToken cancellationToken)
+    public async Task<List<CompanionResult>> FindCompanionsAsync(string carId, Filter filter, CancellationToken cancellationToken)
     {
-        var result =  await GetCompanion(carId,null, cancellationToken);
+        var result =  await GetCompanion(carId,filter,null, cancellationToken);
         return result;
     }
 
-    public async Task<List<CompanionResult>> FindCompanionsFromCollectionAsync(string carId, List<SensorData> sensorDataList, CancellationToken cancellationToken)
+    public async Task<List<CompanionResult>> FindCompanionsFromCollectionAsync(string carId, Filter filter, List<SensorData> sensorDataList, CancellationToken cancellationToken)
     {
-        var result =  await GetCompanion(carId,sensorDataList, cancellationToken);
+        var result =  await GetCompanion(carId, filter,sensorDataList, cancellationToken);
         return result;
     }
 
-    private async Task<List<CompanionResult>> GetCompanion(string carId, List<SensorData>? sensorDataList,
+    private async Task<List<CompanionResult>> GetCompanion(string carId, Filter filter, List<SensorData>? sensorDataList,
         CancellationToken cancellationToken)
     {
-        var minMatchedNodes = 3;
+        //ar minMatchedNodes = 3;
         var maxTimeDiff = new TimeSpan(10,0,0);
 
         if (sensorDataList is null)
@@ -67,7 +68,7 @@ public class CompanionService(ISensorDataReadRepository sensorDataReadRepository
                 }
             }
 
-            if (matchedSensors.Count >= minMatchedNodes && start.HasValue && end.HasValue)
+            if (start.HasValue && end.HasValue)
             {
                 results.Add(new CompanionResult
                 {
@@ -79,6 +80,16 @@ public class CompanionService(ISensorDataReadRepository sensorDataReadRepository
                     MatchedSensorIds = matchedSensors.Distinct().ToList()
                 });
             }
+        }
+
+        if (filter.durationMin is not null)
+        {
+            results = results.Where(x => x.Duration >= filter.durationMin).ToList();
+        }
+
+        if (filter.CountNodeMin is not null)
+        {
+            results = results.Where(x => x.MatchedNodesCount >= filter.CountNodeMin).ToList();
         }
 
         return results
