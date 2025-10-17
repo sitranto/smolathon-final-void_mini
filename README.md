@@ -1,37 +1,12 @@
-# Деплой
-### Бэкенд
-Для деплоя бэкенда можно использовать файл docker compose:
-```
-docker compose up
-```
-Можно настроить CORS origins через переменную окружения `CorsPolicyOrigins` и ключ JWT через переменную окружения `Secret`
-
-# Диаграмма базы данных
-```mermaid
-erDiagram
-    Segment {
-        Guid Id PK
-        string FirstId FK
-        string SecondId FK
-    }
-
-    Sensor {
-        string Id PK
-        decimal Latitude
-        decimal Longitude
-        int SpeedLimit
-        int Stripes
-    }
-
-    SensorData {
-        Guid Id PK
-        DateTime Time
-        string CarId
-        decimal Speed
-        string SensorId FK
-    }
-
-    Segment ||--|| Sensor : "First"
-    Segment ||--|| Sensor : "Second"
-    SensorData }o--|| Sensor : "belongs to"
-```
+# Хакатон Финал Решение
+Решение модуля размещено на домене [map.void-inc.ru](https://map.void-inc.ru)\
+Домен OSRM - [osrm.void-inc.ru](https://osrm.void-inc.ru)\
+Домен API - [api.map.void-inc.ru](https://api.map.void-inc.ru)
+## Документация
+* [OSRM](osrm/README.md)
+* [Фронтенд](client/README.md)
+* [Бэкенд](TrafficProcessingApi/README.md)
+## Описание решения
+Решение представляет из себя отдельный подмодуль основного серсвиса [ЦОДД](https://void-inc.ru), содержащий в себе open-source карту maplibre-gl,
+ui элементами для управления модулем и отображения статистических данных. Для построения маршрутов на карте используется self-gosted ресурс OSRM,
+содержащий в себя open-source маршруты Центрального Округа России.

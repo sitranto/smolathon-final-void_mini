@@ -1,11 +1,6 @@
 # Default ignored files
 /shelf/
 /workspace.xml
-# Rider ignored files
-/modules.xml
-/.idea.Smolathon_final_void_mini_163.iml
-/projectSettingsUpdater.xml
-/contentModel.xml
 # Editor-based HTTP Client requests
 /httpRequests/
 # Datasource local storage ignored files
