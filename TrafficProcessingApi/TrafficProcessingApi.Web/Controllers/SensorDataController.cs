@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TrafficProcessingApi.Common.Mvc.Attributes;
+using TrafficProcessingApi.Entities;
 using TrafficProcessingApi.Repositories.Contracts.Models;
 using TrafficProcessingApi.Services.Contracts;
 using TrafficProcessingApi.Services.Contracts.Models;
@@ -11,7 +12,8 @@ namespace TrafficProcessingApi.Web.Controllers;
 /// </summary>
 [ApiController]
 [Route("[controller]")]
-public class SensorDataController(ISensorDataService sensorDataService, ICompanionsService companionsService) : ControllerBase
+public class SensorDataController(ISensorDataService sensorDataService,
+    IParser<SensorData> parser , ICompanionsService companionsService) : ControllerBase
 {
     /// <summary>
     /// Получить n самых жареных маршрутов
@@ -36,7 +38,7 @@ public class SensorDataController(ISensorDataService sensorDataService, ICompani
     }
     
     /// <summary>
-    /// Получить попутчиков указанного ТС
+    /// Получить попутчиков указанного ТС из бд
     /// </summary>
     [HttpGet("Companions")]
     [ApiOk(typeof(ICollection<CompanionResult>))]
@@ -44,6 +46,19 @@ public class SensorDataController(ISensorDataService sensorDataService, ICompani
     {
         var result = await companionsService.FindCompanionsAsync(carId, cancellationToken);
         return Ok(result);
+    }
+    
+    /// <summary>
+    /// Получить попутчиков указанного ТС из файла
+    /// </summary>
+    [HttpPost("Companions")]
+    [ApiOk(typeof(ICollection<CompanionResult>))]
+    public async Task<IActionResult> GetCompanions(IFormFile file, string carId, CancellationToken cancellationToken)
+    {
+        var stream = file.OpenReadStream();
+        var result = await parser.ParseAsync(stream, cancellationToken);
+        var results = await companionsService.FindCompanionsFromCollectionAsync(carId,result, cancellationToken);
+        return Ok(results);
     }
 
 }

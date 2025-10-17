@@ -1,4 +1,5 @@
-﻿using TrafficProcessingApi.Repositories.Contracts;
+﻿using TrafficProcessingApi.Entities;
+using TrafficProcessingApi.Repositories.Contracts;
 using TrafficProcessingApi.Services.Contracts;
 using TrafficProcessingApi.Services.Contracts.Models;
 
@@ -8,14 +9,30 @@ public class CompanionService(ISensorDataReadRepository sensorDataReadRepository
 {
     public async Task<List<CompanionResult>> FindCompanionsAsync(string carId, CancellationToken cancellationToken)
     {
+        var result =  await GetCompanion(carId,null, cancellationToken);
+        return result;
+    }
+
+    public async Task<List<CompanionResult>> FindCompanionsFromCollectionAsync(string carId, List<SensorData> sensorDataList, CancellationToken cancellationToken)
+    {
+        var result =  await GetCompanion(carId,sensorDataList, cancellationToken);
+        return result;
+    }
+
+    private async Task<List<CompanionResult>> GetCompanion(string carId, List<SensorData>? sensorDataList,
+        CancellationToken cancellationToken)
+    {
         var minMatchedNodes = 3;
         var maxTimeDiff = new TimeSpan(10,0,0);
-        
-        
-        var allData = await sensorDataReadRepository.GetAll(cancellationToken);
+
+        if (sensorDataList is null)
+        {
+            sensorDataList = await sensorDataReadRepository.GetAll(cancellationToken);
+        }
+
         var results = new List<CompanionResult>();
 
-        var targetTrack = allData
+        var targetTrack = sensorDataList
             .Where(d => d.CarId == carId)
             .OrderBy(d => d.Time)
             .ToList();
@@ -23,7 +40,7 @@ public class CompanionService(ISensorDataReadRepository sensorDataReadRepository
         if (!targetTrack.Any())
             return results;
 
-        var carGroups = allData
+        var carGroups = sensorDataList
             .Where(d => d.CarId != carId)
             .GroupBy(d => d.CarId);
 
