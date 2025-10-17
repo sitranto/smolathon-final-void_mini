@@ -12,9 +12,7 @@ async function getAllCarsIds() {
 }
 
 async function getAllCarCompanions(carId: string) {
-    return await apiFetch<CompanionsData[]>("/SensorData/Companions", {
-        body: JSON.stringify({ carId })
-    });
+    return await apiFetch<CompanionsData[]>(`/SensorData/Companions?carId=${encodeURIComponent(carId)}`);
 }
 
-export { getMostLoadedRoutes };
+export { getMostLoadedRoutes, getAllCarsIds, getAllCarCompanions };

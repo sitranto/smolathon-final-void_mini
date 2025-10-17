@@ -20,5 +20,5 @@ export interface CompanionsData {
     startTime: Date;
     endTime: Date;
     duration: number;
-    matchedSensorsIds: string[];
+    matchedSensorIds: string[];
 }

@@ -5,135 +5,39 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/u
 import {Button} from "@/ui/Button";
 import {ScrollArea} from "@/ui/Scroll-area";
 import {Badge} from "@/ui/Badge";
-import {generateVehicleTrack} from "@/utils";
 import {Map} from "@/components/Map";
 import {Clock, GitBranch, Play, Route, Timer} from "lucide-react";
-import {useState} from "react";
-
-type CoMovementResult = {
-    vehicleId: number;
-    vehicleNumber: string;
-    matchingNodes: number[];
-    duration: number; // минут
-    startTime: string; // HH:mm
-    endTime: string;   // HH:mm
-    avgDistance: string; // например, "50м"
-};
+import {useEffect, useState} from "react";
+import {CompanionsData} from "@/types/main";
+import {getAllCarCompanions, getAllCarsIds} from "@/api/SensorDataService/service";
 
 function ScenarioOne() {
+    const [companions, setCompanions] = useState<CompanionsData[] | undefined>(undefined);
     const [targetVehicle, setTargetVehicle] = useState<string | null>(null);
-    const [coMovementResults, setCoMovementResults] = useState<CoMovementResult[]>([]);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const [vehicles, setVehicles] = useState<string[]>([]);
 
-    // Моковые данные: транспортные средства
-    const vehiclesData = [
-        {number: "А123БВ67"},
-        {number: "В456ГД67"},
-        {number: "С789ЕЖ67"},
-        {number: "К111МН67"},
-        {number: "М222ОП67"},
-        {number: "Н333РС67"},
-        {number: "О444ТУ67"},
-        {number: "П555ФХ67"},
-    ];
+    useEffect(() => {
+        getAllCarsIds().then(res => {
+            setVehicles(res);
+        })
+    }, []);
 
-    // Моковые данные: детекторы (узлы графа)
-    const detectorsData = [
-        {id: 1, name: "Детектор №1", address: "ул. Большая Советская / ул. Ленина", x: 32, y: 28},
-        {id: 2, name: "Детектор №2", address: "ул. Николаева / ул. Кашена", x: 45, y: 35},
-        {id: 3, name: "Детектор №3", address: "пр-т Гагарина / ул. Багратиона", x: 38, y: 42},
-        {id: 4, name: "Детектор №4", address: "ул. Дзержинского / ул. Маршала Конева", x: 25, y: 38},
-        {id: 5, name: "Детектор №5", address: "ул. Ново-Ленинградская / ул. Рыленкова", x: 55, y: 25},
-        {id: 6, name: "Детектор №6", address: "ул. 2-я Краснинская / ул. Невского", x: 48, y: 52},
-        {id: 7, name: "Детектор №7", address: "ул. Кутузова / ул. Тенишевой", x: 42, y: 30},
-        {id: 8, name: "Детектор №8", address: "ул. Бакунина / ул. Коненкова", x: 35, y: 45},
-        {id: 9, name: "Детектор №9", address: "ул. Соболева / ул. Кирова", x: 28, y: 40},
-        {id: 10, name: "Детектор №10", address: "ул. Ленина / ул. Октябрьской Революции", x: 30, y: 32},
-    ];
-
-    // Моковые данные: совместное движение
-    function generateCoMovementData(targetVehicleId: string) {
-        const baseTime = new Date('2025-10-16T10:00:00');
-        const targetTrack = generateVehicleTrack(targetVehicleId, baseTime);
-
-        return [
-            {
-                vehicleId: 2,
-                vehicleNumber: "В456ГД67",
-                matchingNodes: [1, 2, 3],
-                duration: 12, // минут
-                startTime: "10:00",
-                endTime: "10:12",
-                avgDistance: "50м"
-            },
-            {
-                vehicleId: 4,
-                vehicleNumber: "К111МН67",
-                matchingNodes: [2, 3, 7],
-                duration: 15,
-                startTime: "10:05",
-                endTime: "10:20",
-                avgDistance: "35м"
-            },
-            {
-                vehicleId: 7,
-                vehicleNumber: "О444ТУ67",
-                matchingNodes: [1, 2, 3, 7, 10],
-                duration: 25,
-                startTime: "10:00",
-                endTime: "10:25",
-                avgDistance: "25м"
-            },
-            {
-                vehicleId: 5,
-                vehicleNumber: "М222ОП67",
-                matchingNodes: [3, 7],
-                duration: 8,
-                startTime: "10:10",
-                endTime: "10:18",
-                avgDistance: "60м"
-            }
-        ];
-    }
+    useEffect(() => {
+        if (isAnalyzing) {
+            getAllCarCompanions(targetVehicle!).then(res => {
+                setCompanions(res);
+            })
+        }
+    }, [isAnalyzing]);
 
     const handleAnalyzeCoMovement = () => {
         if (!targetVehicle) return;
 
         setIsAnalyzing(true);
         setTimeout(() => {
-            const results = generateCoMovementData(targetVehicle);
-            setCoMovementResults(results);
             setIsAnalyzing(false);
         }, 1000);
-    };
-
-    // Отрисовка линии маршрута на карте
-    const renderRouteLine = (nodes: number[], color: string, width: number = 2) => {
-        const points = nodes.map(nodeId => {
-            const detector = detectorsData.find(d => d.id === nodeId);
-            return detector ? {x: detector.x, y: detector.y} : null;
-        }).filter(p => p !== null);
-
-        if (points.length < 2) return null;
-
-        const pathData = points.reduce((path, point, index) => {
-            if (index === 0) {
-                return `M ${point!.x} ${point!.y}`;
-            }
-            return `${path} L ${point!.x} ${point!.y}`;
-        }, '');
-
-        return (
-            <path
-                d={pathData}
-                fill="none"
-                stroke={color}
-                strokeWidth={width}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity={0.7}
-            />
-        );
     };
 
 
@@ -159,9 +63,9 @@ function ScenarioOne() {
                                         <SelectValue placeholder="Выберите транспортное средство"/>
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {vehiclesData.map(vehicle => (
-                                            <SelectItem key={vehicle.number} value={vehicle.number}>
-                                                {vehicle.number}
+                                        {vehicles.map(vehicle => (
+                                            <SelectItem key={vehicle} value={vehicle}>
+                                                {vehicle}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
@@ -186,9 +90,8 @@ function ScenarioOne() {
             </Card>
 
             <div className="grid lg:grid-cols-3 pt-6 gap-6">
-                {/* Карта */}
                 <div className="md:col-span-2">
-                    <Map/>
+                    <Map companions={companions} />
                 </div>
 
                 {/* Результаты */}
@@ -196,26 +99,26 @@ function ScenarioOne() {
                     <CardHeader>
                         <CardTitle>Результаты анализа</CardTitle>
                         <CardDescription>
-                            Найдено случаев: {coMovementResults.length}
+                            Найдено случаев: {companions?.length || 0}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <ScrollArea className="h-80">
-                            {coMovementResults.length === 0 ? (
+                            {companions?.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center h-full text-gray-400">
                                     <GitBranch className="w-12 h-12 mb-2"/>
                                     <p className="text-sm">Запустите анализ</p>
                                 </div>
                             ) : (
                                 <div className="space-y-3">
-                                    {coMovementResults.map((result, idx) => (
+                                    {companions?.map((result, idx) => (
                                         <div key={idx}
                                              className="p-3 border rounded-lg bg-blue-50/50 border-blue-200">
                                             <div className="flex items-center justify-between mb-2">
                                                         <span
-                                                            className="font-medium text-sm">{result.vehicleNumber}</span>
+                                                            className="font-medium text-sm">{result.companionCarId}</span>
                                                 <Badge variant="outline" className="bg-white">
-                                                    {result.matchingNodes.length} узлов
+                                                    {result.matchedNodesCount} узлов
                                                 </Badge>
                                             </div>
 
@@ -225,7 +128,7 @@ function ScenarioOne() {
                                 <Clock className="w-3 h-3 mr-1"/>
                                 Время:
                               </span>
-                                                    <span>{result.startTime} - {result.endTime}</span>
+                                                    <span>{new Date(result.startTime).toLocaleTimeString()} - {new Date(result.endTime).toLocaleTimeString()}</span>
                                                 </div>
                                                 <div className="flex items-center justify-between">
                               <span className="flex items-center">
@@ -239,7 +142,7 @@ function ScenarioOne() {
                                 <Route className="w-3 h-3 mr-1"/>
                                 Совпадающие узлы:
                               </span>
-                                                    <span>{result.matchingNodes.join(", ")}</span>
+                                                    <span>{result.matchedSensorIds.join(", ")}</span>
                                                 </div>
                                             </div>
                                         </div>
