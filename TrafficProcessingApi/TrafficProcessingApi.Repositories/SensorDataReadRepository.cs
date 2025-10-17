@@ -15,7 +15,7 @@ public class SensorDataReadRepository(IReader reader) : ISensorDataReadRepositor
         // Получаем данные и группируем по автомобилям
         var carRoutes = await reader.Read<SensorData>()
             .Where(x => x.Time > startTime && x.Time < endTime)
-            .Include(x => x.Sensor) // Важно: включаем данные датчика
+            .Include(x => x.Sensor)
             .OrderBy(x => x.Time)
             .GroupBy(x => x.CarId)
             .ToListAsync(cancellationToken);
@@ -78,7 +78,117 @@ public class SensorDataReadRepository(IReader reader) : ISensorDataReadRepositor
 
         return result;
     }
+
+    public async Task<List<SegmentComparison>> GetComparison(Interval first, Interval second, CancellationToken cancellationToken)
+    {
+        // Загружаем допустимые сегменты дорог
+        var validSegments = await reader.Read<Segment>()
+            .Include(s => s.First)
+            .Include(s => s.Second)
+            .Select(s => new { s.FirstId, s.SecondId })
+            .ToListAsync(cancellationToken);
+
+        var validSegmentSet = new HashSet<(string FirstId, string SecondId)>();
+        foreach (var segment in validSegments)
+        {
+            // Добавляем прямое направление
+            validSegmentSet.Add((segment.FirstId, segment.SecondId));
+            // Добавляем обратное направление
+            validSegmentSet.Add((segment.SecondId, segment.FirstId));
+        }
+
+        var readings = await reader.Read<SensorData>()
+            .Include(x => x.Sensor)
+            .Where(x => (x.Time > first.From && x.Time < first.To) || 
+                        (x.Time > second.From && x.Time < second.To))
+            .OrderBy(x => x.CarId)
+            .ThenBy(x => x.Time)
+            .ToListAsync(cancellationToken);
+
+        // Разделяем данные по двум интервалам
+        var firstIntervalData = readings.Where(x => x.Time > first.From && x.Time < first.To).ToList();
+        var secondIntervalData = readings.Where(x => x.Time > second.From && x.Time < second.To).ToList();
+
+        // Строим статистику для каждого интервала с проверкой валидности сегментов
+        var firstStats = BuildSegmentsStatistics(firstIntervalData, validSegmentSet);
+        var secondStats = BuildSegmentsStatistics(secondIntervalData, validSegmentSet);
+
+        // Объединяем результаты по общим сегментам
+        var result = new List<SegmentComparison>();
     
+        var allSegments = firstStats.Keys.Union(secondStats.Keys);
+    
+        foreach (var segment in allSegments)
+        {
+            var firstInfo = firstStats.ContainsKey(segment) 
+                ? firstStats[segment] 
+                : new SegmentInfo(); // Пустая статистика
+            
+            var secondInfo = secondStats.ContainsKey(segment) 
+                ? secondStats[segment] 
+                : new SegmentInfo(); // Пустая статистика
+
+            result.Add(new SegmentComparison
+            {
+                SensorFrom = segment.SensorFrom,
+                SensorTo = segment.SensorTo,
+                First = firstInfo,
+                Second = secondInfo
+            });
+        }
+
+        return result;
+    }
+
+    private Dictionary<(string SensorFrom, string SensorTo), SegmentInfo> BuildSegmentsStatistics(
+        List<SensorData> data, 
+        HashSet<(string FirstId, string SecondId)> validSegments)
+    {
+        var segments = new Dictionary<(string SensorFrom, string SensorTo), (int Count, decimal TotalSpeed)>();
+
+        // Группируем по автомобилям и строим маршруты
+        var byCar = data.GroupBy(x => x.CarId);
+    
+        foreach (var carGroup in byCar)
+        {
+            var orderedReadings = carGroup.OrderBy(x => x.Time).ToList();
+        
+            // Обрабатываем последовательные пары датчиков как сегменты
+            for (int i = 0; i < orderedReadings.Count - 1; i++)
+            {
+                var from = orderedReadings[i];
+                var to = orderedReadings[i + 1];
+            
+                var segmentKey = (from.SensorId, to.SensorId);
+            
+                // Проверяем, существует ли такой сегмент дороги
+                if (!validSegments.Contains(segmentKey))
+                {
+                    continue; // Пропускаем невалидные сегменты
+                }
+            
+                var averageSpeedOnSegment = (from.Speed + to.Speed) / 2;
+            
+                if (!segments.ContainsKey(segmentKey))
+                {
+                    segments[segmentKey] = (0, 0);
+                }
+            
+                var current = segments[segmentKey];
+                segments[segmentKey] = (current.Count + 1, current.TotalSpeed + averageSpeedOnSegment);
+            }
+        }
+
+        // Преобразуем в SegmentInfo
+        return segments.ToDictionary(
+            kvp => kvp.Key,
+            kvp => new SegmentInfo
+            {
+                CarsCount = kvp.Value.Count,
+                AverageSpeed = kvp.Value.Count > 0 ? kvp.Value.TotalSpeed / kvp.Value.Count : 0
+            });
+    }
+
     public Task<List<string>> GetAllCarId(CancellationToken cancellationToken)
     {
         return reader.Read<SensorData>()

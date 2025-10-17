@@ -22,6 +22,29 @@ namespace TrafficProcessingApi.Context.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("TrafficProcessingApi.Entities.Segment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FirstId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SecondId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirstId");
+
+                    b.HasIndex("SecondId");
+
+                    b.ToTable("Segment", (string)null);
+                });
+
             modelBuilder.Entity("TrafficProcessingApi.Entities.Sensor", b =>
                 {
                     b.Property<string>("Id")
@@ -72,6 +95,25 @@ namespace TrafficProcessingApi.Context.Migrations
                     b.HasIndex("SensorId");
 
                     b.ToTable("SensorData", (string)null);
+                });
+
+            modelBuilder.Entity("TrafficProcessingApi.Entities.Segment", b =>
+                {
+                    b.HasOne("TrafficProcessingApi.Entities.Sensor", "First")
+                        .WithMany()
+                        .HasForeignKey("FirstId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TrafficProcessingApi.Entities.Sensor", "Second")
+                        .WithMany()
+                        .HasForeignKey("SecondId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("First");
+
+                    b.Navigation("Second");
                 });
 
             modelBuilder.Entity("TrafficProcessingApi.Entities.SensorData", b =>

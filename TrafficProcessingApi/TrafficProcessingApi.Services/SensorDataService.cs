@@ -17,4 +17,10 @@ public class SensorDataService(ISensorDataReadRepository sensorDataReadRepositor
     {
         return await sensorDataReadRepository.GetAllCarId(cancellationToken);
     }
+
+    public async Task<List<SegmentComparison>> Compare(Interval first, Interval second, CancellationToken cancellationToken)
+    {
+        var comparison = await sensorDataReadRepository.GetComparison(first, second, cancellationToken);
+        return comparison;
+    }
 }

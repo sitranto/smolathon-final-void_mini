@@ -6,7 +6,11 @@ namespace TrafficProcessingApi.Repositories.Contracts;
 
 public interface ISensorDataReadRepository
 {
-    public Task<List<string>> GetAllCarId(CancellationToken cancellationToken);
-    public Task<List<SensorData>> GetAll(CancellationToken cancellationToken);
-    public Task<List<RouteInfo>> GetPopularRoutes(DateTime startTime, DateTime endTime, int topN, CancellationToken cancellationToken);
+    Task<List<string>> GetAllCarId(CancellationToken cancellationToken);
+    
+    Task<List<SensorData>> GetAll(CancellationToken cancellationToken);
+    
+    Task<List<RouteInfo>> GetPopularRoutes(DateTime startTime, DateTime endTime, int topN, CancellationToken cancellationToken);
+
+    Task<List<SegmentComparison>> GetComparison(Interval first, Interval second, CancellationToken cancellationToken);
 }

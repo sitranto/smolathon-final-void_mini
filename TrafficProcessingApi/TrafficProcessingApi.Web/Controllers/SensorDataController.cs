@@ -3,6 +3,7 @@ using TrafficProcessingApi.Common.Mvc.Attributes;
 using TrafficProcessingApi.Repositories.Contracts.Models;
 using TrafficProcessingApi.Services.Contracts;
 using TrafficProcessingApi.Services.Contracts.Models;
+using TrafficProcessingApi.Web.Controllers.Models;
 
 namespace TrafficProcessingApi.Web.Controllers;
 
@@ -46,4 +47,13 @@ public class SensorDataController(ISensorDataService sensorDataService, ICompani
         return Ok(result);
     }
 
+    /// <summary>
+    /// Сравнить маршруты по двум временным интервалам
+    /// </summary>
+    [HttpPost("Compare")]
+    [ApiOk(typeof(List<SegmentComparison>))]
+    public async Task<IActionResult> Compare(CompareRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await sensorDataService.Compare(request.First, request.Second, cancellationToken));
+    }
 }
