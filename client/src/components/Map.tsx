@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useEffect, useRef, useState} from 'react';
-import maplibregl, {GeoJSONSource, LngLatBoundsLike} from 'maplibre-gl';
+import maplibregl, {LngLatBoundsLike} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {GeoJSON} from "geojson";
 import constants from "@/lib/constants.json"
@@ -10,24 +10,19 @@ import {getAllSensors} from "@/api/SensorService/service";
 
 const OSRM_HOST = constants.OSRMUrl;
 
-/**
- * Рисует маршрут на карте {@link map} между всеми последовательно перечисленными
- * сенсорами {@link selectedIds}. Использует для рисования OSRM,
- * линк до которой указан в {@link constants}.
- * @param selectedIds - массив последовательно выбранных id сенсоров, по которым проходит
- * маршрут.
- * @param sensors - массив объектов всех активных сенсоров в кластере.
- * @param map - карта, на которой будет отрисован маршрут.
- */
-async function drawRoute(selectedIds: string[], sensors: Sensor[], map: maplibregl.Map) {
+const ROUTE_COLORS = [
+    '#1f78b4', '#33a02c', '#e31a1c', '#ff7f00', '#6a3d9a', '#b15928', '#a6cee3', '#b2df8a'
+]
+
+async function drawRoute(map: maplibregl.Map, selectedIds: string[], sensors: Sensor[], routeIndex: number) {
     const coords = selectedIds.map(id => {
         const s = sensors.find(x => x.id === id)
         if (!s) throw new Error('Sensor not found: ' + id)
         return `${s.longitude},${s.latitude}`
     }).join(';')
 
-    const url = `${OSRM_HOST}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false&overview=full`
 
+    const url = `${OSRM_HOST}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false&overview=full`
     const res = await fetch(url)
     if (!res.ok) {
         console.error('OSRM error', res.status, await res.text())
@@ -36,65 +31,71 @@ async function drawRoute(selectedIds: string[], sensors: Sensor[], map: maplibre
     const data = await res.json()
     if (!data.routes || !data.routes.length) throw new Error('No route returned')
 
-    const geometry = data.routes[0].geometry
 
+    const geometry = data.routes[0].geometry
     const routeGeo: GeoJSON = {
         type: 'FeatureCollection',
         features: [{
             type: 'Feature',
             geometry,
             properties: {
-                waypoints: selectedIds.join('→'),
                 total_distance: data.routes[0].distance,
                 total_duration: data.routes[0].duration
             }
         }]
     }
 
-    const source: GeoJSONSource = map.getSource('route') as GeoJSONSource
+    const sourceId = `route-source-${routeIndex}`
+    const layerId = `route-line-${routeIndex}`
 
-    if (source) {
-        source.setData(routeGeo)
-    } else {
-        map.addSource('route', {type: 'geojson', data: routeGeo})
-        map.addLayer({
-            id: 'route-line',
-            type: 'line',
-            source: 'route',
-            layout: {'line-cap': 'round', 'line-join': 'round'},
-            paint: {
-                'line-width': 5,
-                'line-color': '#1f78b4',
-                'line-opacity': 0.9
-            }
-        })
-    }
+    if (map.getLayer(layerId)) map.removeLayer(layerId)
+    if (map.getSource(sourceId)) map.removeSource(sourceId)
 
-    const coordsArr: [] = geometry.coordinates
-    const lons = coordsArr.map(c => c[0]), lats = coordsArr.map(c => c[1])
+    map.addSource(sourceId, {type: 'geojson', data: routeGeo})
+    map.addLayer({
+        id: layerId,
+        type: 'line',
+        source: sourceId,
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {
+            'line-width': 4,
+            'line-color': ROUTE_COLORS[routeIndex % ROUTE_COLORS.length],
+            'line-opacity': 0.95
+        }
+    })
+
+
+    const coordsArr: number[][] = geometry.coordinates
+    const lons = coordsArr.map(c => c[0])
+    const lats = coordsArr.map(c => c[1])
     const bbox: LngLatBoundsLike = [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]]
-    map.fitBounds(bbox, {padding: 40})
+    return bbox
 }
 
-/**
- * Клиентский компонент карты. Отображает карту open-source библиотеки maplibre-gl
- * {@link maplibre-gl.Map}.
- */
-function Map() {
-    const mapContainer = useRef(null)
+interface MapProps {
+    routes?: string[][];
+}
+
+function Map({routes}: MapProps) {
+    const mapContainer = useRef<HTMLDivElement | null>(null)
     const mapRef = useRef<maplibregl.Map | null>(null)
-    const [selectedIds, setSelectedIds] = useState<string[]>([])
     const [status, setStatus] = useState('')
     const [sensors, setSensors] = useState<Sensor[]>([])
 
     useEffect(() => {
+        let mounted = true
         getAllSensors().then(res => {
+            if (!mounted) return
             setSensors(res)
+        }).catch(err => {
+            console.error('Failed to load sensors', err)
         })
-    }, []);
+        return () => { mounted = false }
+    }, [])
 
     useEffect(() => {
         if (!mapContainer.current) return
+        if (mapRef.current) return // already initialized
 
         const map = new maplibregl.Map({
             container: mapContainer.current,
@@ -105,100 +106,92 @@ function Map() {
 
         mapRef.current = map
         map.addControl(new maplibregl.NavigationControl())
+
         map.on('load', () => {
-            const sensorsGeo: GeoJSON = {
-                type: 'FeatureCollection',
-                features: sensors.map(s => ({
-                    type: 'Feature',
-                    geometry: { type: 'Point', coordinates: [s.longitude, s.latitude] },
-                    properties: { id: s.id, name: s.id }
-                }))
-            }
-            map.addSource('sensors', {type: 'geojson', data: sensorsGeo})
-            map.addLayer({
-                id: 'sensors-circle',
-                type: 'circle',
-                source: 'sensors',
-                paint: {
-                    'circle-radius': 6,
-                    'circle-color': '#e74c3c',
-                    'circle-stroke-width': 2,
-                    'circle-stroke-color': '#fff'
-                }
-            })
 
-            map.on('mouseenter', 'sensors-circle', () => {
-                map.getCanvas().style.cursor = 'pointer'
-            })
-            map.on('mouseleave', 'sensors-circle', () => {
-                map.getCanvas().style.cursor = ''
-            })
-
-            map.on('click', 'sensors-circle', (e) => {
-                const props = e.features![0].properties
-                const id: string = props.id
-                setSelectedIds((prev: string[]) => {
-                    if (prev.includes(id)) return prev.filter(x => x !== id)
-                    return [...prev, id]
-                })
-            })
         })
 
         return () => {
             map.remove()
+            mapRef.current = null
         }
-    }, [sensors])
+    }, [])
 
-    const handleDrawRoute = async () => {
-        if (!mapRef.current) return
-        if (selectedIds.length < 2) {
-            setStatus('Выберите минимум 2 сенсора')
-            return
-        }
-        setStatus('Запрашиваю маршрут...')
-        try {
-            await drawRoute(selectedIds, sensors, mapRef.current)
-            setStatus('Маршрут отрисован')
-        } catch (err: unknown) {
-            console.error(err)
-            if (err instanceof Error) {
-                setStatus('Ошибка роутинга: ' + (err.message || err))
-            }
-        }
-    }
-
-    const handleClear = () => {
-        setSelectedIds([])
-        setStatus('')
+    useEffect(() => {
         const map = mapRef.current
         if (!map) return
+        if (!sensors.length) return
 
-        const source: GeoJSONSource = map.getSource('route') as GeoJSONSource
-        if (source) {
-            source.setData({type: 'FeatureCollection', features: []})
+        const sensorIdsToShow = routes && routes.length
+            ? Array.from(new Set(routes.flatMap(c => c)))
+            : sensors.map(s => s.id)
+
+        const sensorsGeo: GeoJSON = {
+            type: 'FeatureCollection',
+            features: sensors
+                .filter(s => sensorIdsToShow.includes(s.id))
+                .map(s => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [s.longitude, s.latitude] },
+                    properties: { id: s.id, name: s.id }
+                }))
         }
-    }
+
+        // remove old sensors source/layer if exist
+        if (map.getLayer('sensors-circle')) map.removeLayer('sensors-circle')
+        if (map.getSource('sensors')) map.removeSource('sensors')
+
+        map.addSource('sensors', {type: 'geojson', data: sensorsGeo})
+        map.addLayer({
+            id: 'sensors-circle',
+            type: 'circle',
+            source: 'sensors',
+            paint: {
+                'circle-radius': 6,
+                'circle-color': '#e74c3c',
+                'circle-stroke-width': 2,
+                'circle-stroke-color': '#fff'
+            }
+        })
+
+        const existingRouteLayers = map.getStyle().layers?.filter(l => l.id && typeof l.id === 'string' && l.id.startsWith('route-line-')).map(l => l.id as string) || []
+        existingRouteLayers.forEach(id => { if (map.getLayer(id)) map.removeLayer(id) })
+        const existingRouteSources = Object.keys(map.getStyle().sources || {}).filter(s => s.startsWith('route-source-'))
+        existingRouteSources.forEach(id => { if (map.getSource(id)) map.removeSource(id) })
+
+        if (routes && routes.length) {
+            setStatus('Запрашиваю ' + routes.length + ' маршрутов...')
+            ;(async () => {
+                try {
+                    const bboxes = await Promise.all(routes.map((c, idx) => drawRoute(map, c, sensors, idx)))
+                    const allLons: number[] = []
+                    const allLats: number[] = []
+                    bboxes.forEach(b => {
+                        const [[minLon, minLat], [maxLon, maxLat]] = b as [[number, number], [number, number]]
+                        allLons.push(minLon, maxLon)
+                        allLats.push(minLat, maxLat)
+                    })
+                    if (allLons.length && allLats.length) {
+                        const bbox: LngLatBoundsLike = [[Math.min(...allLons), Math.min(...allLats)], [Math.max(...allLons), Math.max(...allLats)]]
+                        map.fitBounds(bbox, {padding: 40})
+                    }
+                    setStatus('Отрисовано ' + routes.length + ' маршрутов')
+                } catch (err) {
+                    console.error(err)
+                    setStatus('Ошибка при отрисовке маршрутов')
+                }
+            })()
+        } else {
+            setStatus('')
+        }
+
+    }, [sensors, routes])
 
     return (
-            <div style={{height: '100%', display: 'flex', flexDirection: 'column', border: 'gray-300', borderRadius: '40px'}}>
-                <div style={{
-                    padding: 8,
-                    background: '#1f2937',
-                    color: 'white',
-                    display: 'flex',
-                    gap: 12,
-                    alignItems: 'center'
-                }}>
-                    <strong>Smolensk routing demo</strong>
-                    <div>Выбранные: {selectedIds.length ? selectedIds.join(' → ') : <em>нет</em>}</div>
-                    <button onClick={handleDrawRoute} style={{marginLeft: 'auto'}}>Построить маршрут</button>
-                    <button onClick={handleClear}>Очистить</button>
-                </div>
-
-                <div ref={mapContainer} style={{flex: 1}}/>
-
-                <div style={{padding: 8, fontSize: 13}}>{status}</div>
-            </div>
+        <div style={{height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid #e5e7eb', borderRadius: '12px', minHeight: '400px'}}>
+            <div ref={mapContainer} style={{flex: 1}}/>
+            <div style={{padding: 8, fontSize: 13}}>{status}</div>
+        </div>
     )
 }
 

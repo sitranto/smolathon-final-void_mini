@@ -1,10 +1,8 @@
 import {apiFetch} from "@/api/api";
-import {CompanionsData, SensorData} from "@/types/main";
+import {CompanionsData, CompareData, SensorData} from "@/types/main";
 
-async function getMostLoadedRoutes(from: Date, to: Date, topN: number) {
-    return await apiFetch<SensorData[]>("/SensorData/Routes", {
-        body: JSON.stringify({ from, to, topN })
-    });
+async function getMostLoadedRoutes(from: string, to: string, topN: number) {
+    return await apiFetch<SensorData[]>(`/SensorData/Routes?from=${from}&to=${to}&topN=${topN}`);
 }
 
 async function getAllCarsIds() {
@@ -12,9 +10,14 @@ async function getAllCarsIds() {
 }
 
 async function getAllCarCompanions(carId: string) {
-    return await apiFetch<CompanionsData[]>("/SensorData/Companions", {
-        body: JSON.stringify({ carId })
+    return await apiFetch<CompanionsData[]>(`/SensorData/Companions?carId=${encodeURIComponent(carId)}`);
+}
+
+async function getCompareData(first: { from: string, to: string }, second: { from: string, to: string }) {
+    return await apiFetch<CompareData[]>("/SensorData/Compare", {
+        method: "POST",
+        body: JSON.stringify({ first, second })
     });
 }
 
-export { getMostLoadedRoutes };
+export { getMostLoadedRoutes, getAllCarsIds, getAllCarCompanions, getCompareData };
