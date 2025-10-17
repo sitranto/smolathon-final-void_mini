@@ -9,6 +9,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__DbConnection=Host=finaldb;Port=5432;Database=fin;Username=postgres;Password=${POSTGRESPASS}
+      - CorsPolicyOrigins=["http://localhost:3000/"]
     networks:
       - app-network
 
