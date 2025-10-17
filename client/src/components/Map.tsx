@@ -14,6 +14,13 @@ const ROUTE_COLORS = [
     '#1f78b4', '#33a02c', '#e31a1c', '#ff7f00', '#6a3d9a', '#b15928', '#a6cee3', '#b2df8a'
 ]
 
+/**
+ * Создает и рисует маршрут на карте {@link maplibregl.Map}.
+ * @param map - карта для отрисовки маршрута.
+ * @param selectedIds - последовательно перечисленные узлы отрисовываемого маршрута.
+ * @param sensors - узлы кластера карты, составляющие маршруты.
+ * @param routeIndex - индекс маршрута.
+ */
 async function drawRoute(map: maplibregl.Map, selectedIds: string[], sensors: Sensor[], routeIndex: number) {
     const coords = selectedIds.map(id => {
         const s = sensors.find(x => x.id === id)
@@ -76,6 +83,11 @@ interface MapProps {
     routes?: string[][];
 }
 
+/**
+ * Компонент интерактивной карты города Смоленска, может как просто отрисовывать узлы кластера, так и
+ * отображать маршруты при передаче аргумента {@link routes}.
+ * @param routes - Массив массивов последовательно перечисленных узлов маршрутов.
+ */
 function Map({routes}: MapProps) {
     const mapContainer = useRef<HTMLDivElement | null>(null)
     const mapRef = useRef<maplibregl.Map | null>(null)
