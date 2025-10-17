@@ -5,7 +5,7 @@ import maplibregl, {LngLatBoundsLike} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {GeoJSON} from "geojson";
 import constants from "@/lib/constants.json"
-import {CompanionsData, Sensor} from "@/types/main";
+import {Sensor} from "@/types/main";
 import {getAllSensors} from "@/api/SensorService/service";
 
 const OSRM_HOST = constants.OSRMUrl;
@@ -14,8 +14,7 @@ const ROUTE_COLORS = [
     '#1f78b4', '#33a02c', '#e31a1c', '#ff7f00', '#6a3d9a', '#b15928', '#a6cee3', '#b2df8a'
 ]
 
-async function drawRouteForCompanion(map: maplibregl.Map, companion: CompanionsData, sensors: Sensor[], routeIndex: number) {
-    const selectedIds = companion.matchedSensorIds
+async function drawRoute(map: maplibregl.Map, selectedIds: string[], sensors: Sensor[], routeIndex: number) {
     const coords = selectedIds.map(id => {
         const s = sensors.find(x => x.id === id)
         if (!s) throw new Error('Sensor not found: ' + id)
@@ -27,7 +26,7 @@ async function drawRouteForCompanion(map: maplibregl.Map, companion: CompanionsD
     const res = await fetch(url)
     if (!res.ok) {
         console.error('OSRM error', res.status, await res.text())
-        throw new Error('Routing failed for companion ' + companion.targetCarId)
+        throw new Error('Routing failed')
     }
     const data = await res.json()
     if (!data.routes || !data.routes.length) throw new Error('No route returned')
@@ -40,22 +39,17 @@ async function drawRouteForCompanion(map: maplibregl.Map, companion: CompanionsD
             type: 'Feature',
             geometry,
             properties: {
-                targetCarId: companion.targetCarId,
-                companionCarId: companion.companionCarId,
                 total_distance: data.routes[0].distance,
                 total_duration: data.routes[0].duration
             }
         }]
     }
 
-
     const sourceId = `route-source-${routeIndex}`
     const layerId = `route-line-${routeIndex}`
 
-
     if (map.getLayer(layerId)) map.removeLayer(layerId)
     if (map.getSource(sourceId)) map.removeSource(sourceId)
-
 
     map.addSource(sourceId, {type: 'geojson', data: routeGeo})
     map.addLayer({
@@ -79,13 +73,12 @@ async function drawRouteForCompanion(map: maplibregl.Map, companion: CompanionsD
 }
 
 interface MapProps {
-    companions?: CompanionsData[];
+    routes?: string[][];
 }
 
-function Map({companions}: MapProps) {
+function Map({routes}: MapProps) {
     const mapContainer = useRef<HTMLDivElement | null>(null)
     const mapRef = useRef<maplibregl.Map | null>(null)
-    const [selectedIds, setSelectedIds] = useState<string[]>([])
     const [status, setStatus] = useState('')
     const [sensors, setSensors] = useState<Sensor[]>([])
 
@@ -129,8 +122,8 @@ function Map({companions}: MapProps) {
         if (!map) return
         if (!sensors.length) return
 
-        const sensorIdsToShow = companions && companions.length
-            ? Array.from(new Set(companions.flatMap(c => c.matchedSensorIds)))
+        const sensorIdsToShow = routes && routes.length
+            ? Array.from(new Set(routes.flatMap(c => c)))
             : sensors.map(s => s.id)
 
         const sensorsGeo: GeoJSON = {
@@ -161,28 +154,16 @@ function Map({companions}: MapProps) {
             }
         })
 
-        // интерактивность точек — только если нет режима companions (чтобы не мешать просмотру нескольких маршрутов)
-        if (!companions || !companions.length) {
-            map.on('mouseenter', 'sensors-circle', () => map.getCanvas().style.cursor = 'pointer')
-            map.on('mouseleave', 'sensors-circle', () => map.getCanvas().style.cursor = '')
-
-            map.on('click', 'sensors-circle', (e) => {
-                const props = (e.features![0].properties)
-                const id: string = props.id
-                setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
-            })
-        }
-
         const existingRouteLayers = map.getStyle().layers?.filter(l => l.id && typeof l.id === 'string' && l.id.startsWith('route-line-')).map(l => l.id as string) || []
         existingRouteLayers.forEach(id => { if (map.getLayer(id)) map.removeLayer(id) })
         const existingRouteSources = Object.keys(map.getStyle().sources || {}).filter(s => s.startsWith('route-source-'))
         existingRouteSources.forEach(id => { if (map.getSource(id)) map.removeSource(id) })
 
-        if (companions && companions.length) {
-            setStatus('Запрашиваю ' + companions.length + ' маршрутов...')
+        if (routes && routes.length) {
+            setStatus('Запрашиваю ' + routes.length + ' маршрутов...')
             ;(async () => {
                 try {
-                    const bboxes = await Promise.all(companions.map((c, idx) => drawRouteForCompanion(map, c, sensors, idx)))
+                    const bboxes = await Promise.all(routes.map((c, idx) => drawRoute(map, c, sensors, idx)))
                     const allLons: number[] = []
                     const allLats: number[] = []
                     bboxes.forEach(b => {
@@ -194,7 +175,7 @@ function Map({companions}: MapProps) {
                         const bbox: LngLatBoundsLike = [[Math.min(...allLons), Math.min(...allLats)], [Math.max(...allLons), Math.max(...allLats)]]
                         map.fitBounds(bbox, {padding: 40})
                     }
-                    setStatus('Отрисовано ' + companions.length + ' маршрутов')
+                    setStatus('Отрисовано ' + routes.length + ' маршрутов')
                 } catch (err) {
                     console.error(err)
                     setStatus('Ошибка при отрисовке маршрутов')
@@ -204,35 +185,7 @@ function Map({companions}: MapProps) {
             setStatus('')
         }
 
-    }, [sensors, companions])
-
-    const handleDrawRoute = async () => {
-        const map = mapRef.current
-        if (!map) return
-        if (selectedIds.length < 2) {
-            setStatus('Выберите минимум 2 сенсора')
-            return
-        }
-        setStatus('Запрашиваю маршрут...')
-        try {
-            await drawRouteForCompanion(map, {targetCarId: 'manual', companionCarId: 'manual', matchedNodesCount: 0, startTime: new Date(), endTime: new Date(), duration: 0, matchedSensorIds: selectedIds}, sensors, 9999)
-            setStatus('Маршрут отрисован')
-        } catch (err: unknown) {
-            console.error(err)
-            if (err instanceof Error) setStatus('Ошибка роутинга: ' + err.message)
-        }
-    }
-
-    const handleClear = () => {
-        setSelectedIds([])
-        setStatus('')
-        const map = mapRef.current
-        if (!map) return
-        const routeSources = Object.keys(map.getStyle().sources || {}).filter(s => s.startsWith('route-source-'))
-        routeSources.forEach(id => { if (map.getSource(id)) map.removeSource(id) })
-        const routeLayers = map.getStyle().layers?.filter(l => (l.id as string).startsWith('route-line-')).map(l => l.id as string) || []
-        routeLayers.forEach(id => { if (map.getLayer(id)) map.removeLayer(id) })
-    }
+    }, [sensors, routes])
 
     return (
         <div style={{height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid #e5e7eb', borderRadius: '12px', minHeight: '400px'}}>

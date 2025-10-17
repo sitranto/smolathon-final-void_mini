@@ -28,18 +28,14 @@ function ScenarioOne() {
             getAllCarCompanions(targetVehicle!).then(res => {
                 setCompanions(res);
             })
+            setIsAnalyzing(!isAnalyzing);
         }
     }, [isAnalyzing]);
 
     const handleAnalyzeCoMovement = () => {
         if (!targetVehicle) return;
-
         setIsAnalyzing(true);
-        setTimeout(() => {
-            setIsAnalyzing(false);
-        }, 1000);
     };
-
 
     return (
         <div>
@@ -91,7 +87,7 @@ function ScenarioOne() {
 
             <div className="grid lg:grid-cols-3 pt-6 gap-6">
                 <div className="md:col-span-2">
-                    <Map companions={companions} />
+                    <Map routes={companions?.map(obj => obj.matchedSensorIds)} />
                 </div>
 
                 {/* Результаты */}
