@@ -68,7 +68,7 @@ public class CompanionService(ISensorDataReadRepository sensorDataReadRepository
                 }
             }
 
-            if (start.HasValue && end.HasValue)
+            if (matchedSensors.Count >= 2 && start.HasValue && end.HasValue)
             {
                 results.Add(new CompanionResult
                 {
