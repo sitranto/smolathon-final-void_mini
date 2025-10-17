@@ -5,6 +5,7 @@ using Microsoft.OpenApi.Models;
 using TrafficProcessingApi.Common.Mvc;
 using TrafficProcessingApi.Context;
 using TrafficProcessingApi.Web.Extensions;
+using TrafficProcessingApi.Web.Middleware;
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
@@ -102,6 +103,7 @@ public class Program
             await next();
         });
 
+        app.UseMiddleware<ExceptionMiddleware>();
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
