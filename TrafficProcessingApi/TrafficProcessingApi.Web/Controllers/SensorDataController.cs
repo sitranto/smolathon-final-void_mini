@@ -4,6 +4,7 @@ using TrafficProcessingApi.Entities;
 using TrafficProcessingApi.Repositories.Contracts.Models;
 using TrafficProcessingApi.Services.Contracts;
 using TrafficProcessingApi.Services.Contracts.Models;
+using TrafficProcessingApi.Web.Controllers.Models;
 
 namespace TrafficProcessingApi.Web.Controllers;
 
@@ -53,6 +54,8 @@ public class SensorDataController(ISensorDataService sensorDataService,
     /// </summary>
     [HttpPost("Companions")]
     [ApiOk(typeof(ICollection<CompanionResult>))]
+    [ApiNotFound(typeof(ErrorResponse))]
+    [ApiBad]
     public async Task<IActionResult> GetCompanions(IFormFile file, string carId, CancellationToken cancellationToken)
     {
         var stream = file.OpenReadStream();
