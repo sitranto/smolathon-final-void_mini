@@ -1,0 +1,49 @@
+services:
+  api:
+    image: prtsiehackhathon/traffic-processing-api-final
+    ports:
+      - "9999:5000"
+    depends_on:
+      finaldb:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DbConnection=Host=finaldb;Port=5432;Database=fin;Username=postgres;Password=${POSTGRESPASS}
+      - CorsPolicyOrigins=["http://localhost:3000/"]
+    networks:
+      - app-network
+
+  migrations:
+    image: prtsiehackhathon/traffic-processing-api-final
+    command: ["--migrate"]
+    depends_on:
+      finaldb:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DbConnection=Host=finaldb;Port=5432;Database=fin;Username=postgres;Password=${POSTGRESPASS}
+    networks:
+      - app-network
+    profiles: ["migrate"]
+
+  finaldb:
+    image: postgres:latest
+    container_name: finaldb_container
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRESPASS}
+      POSTGRES_DB: fin
+    ports:
+      - "5439:5432"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+networks:
+  app-network:
+    driver: bridge

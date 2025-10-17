@@ -1,0 +1,3 @@
+namespace TrafficProcessingApi.Repositories;
+
+public interface IRepositoriesAnchor;
