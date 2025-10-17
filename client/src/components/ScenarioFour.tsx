@@ -5,164 +5,26 @@ import {Button} from "@/ui/Button";
 import {Separator} from "@/ui/Separator";
 import {Badge} from "@/ui/Badge";
 import {BarChart3, Gauge, TrendingUp} from "lucide-react";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/ui/Select";
 import {Map} from "@/components/Map";
-
+import {getCompareData} from "@/api/SensorDataService/service";
+import {CompareData} from "@/types/main";
 
 function ScenarioFour() {
-    const [period1From, setPeriod1From] = useState("08:00");
-    const [period1To, setPeriod1To] = useState("10:00");
-    const [period2From, setPeriod2From] = useState("17:00");
-    const [period2To, setPeriod2To] = useState("19:00");
+    const [period1From, setPeriod1From] = useState("2025-10-15T08:00:00Z");
+    const [period1To, setPeriod1To] = useState("2025-10-15T10:00:00Z");
+    const [period2From, setPeriod2From] = useState("2025-10-15T17:00:00Z");
+    const [period2To, setPeriod2To] = useState("2025-10-15T19:00:00Z");
     const [comparisonMode, setComparisonMode] = useState(false);
+    const [comparisonData, setComparisonData] = useState<CompareData[] | undefined>(undefined);
 
-    // Моковые данные: топ загруженных маршрутов
-    const topRoutesData = [
-        {
-            id: 1,
-            name: "Маршрут А",
-            nodes: [1, 2, 7, 10],
-            vehicleCount: 342,
-            intensity: 114, // ТС/час
-            avgSpeed: 38.5,
-            avgTime: 18, // минут
-            color: "#ef4444"
-        },
-        {
-            id: 2,
-            name: "Маршрут Б",
-            nodes: [2, 3, 8, 9],
-            vehicleCount: 298,
-            intensity: 99,
-            avgSpeed: 42.3,
-            avgTime: 15,
-            color: "#f97316"
-        },
-        {
-            id: 3,
-            name: "Маршрут В",
-            nodes: [4, 9, 10],
-            vehicleCount: 267,
-            intensity: 89,
-            avgSpeed: 35.2,
-            avgTime: 12,
-            color: "#eab308"
-        },
-        {
-            id: 4,
-            name: "Маршрут Г",
-            nodes: [5, 7, 2],
-            vehicleCount: 234,
-            intensity: 78,
-            avgSpeed: 45.1,
-            avgTime: 14,
-            color: "#22c55e"
-        },
-        {
-            id: 5,
-            name: "Маршрут Д",
-            nodes: [3, 6, 8],
-            vehicleCount: 215,
-            intensity: 72,
-            avgSpeed: 40.8,
-            avgTime: 16,
-            color: "#3b82f6"
-        },
-        {
-            id: 6,
-            name: "Маршрут Е",
-            nodes: [1, 7, 3, 6],
-            vehicleCount: 198,
-            intensity: 66,
-            avgSpeed: 36.9,
-            avgTime: 20,
-            color: "#8b5cf6"
-        },
-        {
-            id: 7,
-            name: "Маршрут Ж",
-            nodes: [2, 5, 7],
-            vehicleCount: 187,
-            intensity: 62,
-            avgSpeed: 39.4,
-            avgTime: 13,
-            color: "#ec4899"
-        },
-        {
-            id: 8,
-            name: "Маршрут З",
-            nodes: [9, 4, 1],
-            vehicleCount: 176,
-            intensity: 59,
-            avgSpeed: 41.2,
-            avgTime: 11,
-            color: "#06b6d4"
-        },
-        {
-            id: 9,
-            name: "Маршрут И",
-            nodes: [6, 3, 2, 1],
-            vehicleCount: 165,
-            intensity: 55,
-            avgSpeed: 37.6,
-            avgTime: 19,
-            color: "#84cc16"
-        },
-        {
-            id: 10,
-            name: "Маршрут К",
-            nodes: [8, 9, 10],
-            vehicleCount: 154,
-            intensity: 51,
-            avgSpeed: 43.8,
-            avgTime: 10,
-            color: "#f43f5e"
-        }
-    ];
-
-    // Моковые данные: детекторы (узлы графа)
-    const detectorsData = [
-        {id: 1, name: "Детектор №1", address: "ул. Большая Советская / ул. Ленина", x: 32, y: 28},
-        {id: 2, name: "Детектор №2", address: "ул. Николаева / ул. Кашена", x: 45, y: 35},
-        {id: 3, name: "Детектор №3", address: "пр-т Гагарина / ул. Багратиона", x: 38, y: 42},
-        {id: 4, name: "Детектор №4", address: "ул. Дзержинского / ул. Маршала Конева", x: 25, y: 38},
-        {id: 5, name: "Детектор №5", address: "ул. Ново-Ленинградская / ул. Рыленкова", x: 55, y: 25},
-        {id: 6, name: "Детектор №6", address: "ул. 2-я Краснинская / ул. Невского", x: 48, y: 52},
-        {id: 7, name: "Детектор №7", address: "ул. Кутузова / ул. Тенишевой", x: 42, y: 30},
-        {id: 8, name: "Детектор №8", address: "ул. Бакунина / ул. Коненкова", x: 35, y: 45},
-        {id: 9, name: "Детектор №9", address: "ул. Соболева / ул. Кирова", x: 28, y: 40},
-        {id: 10, name: "Детектор №10", address: "ул. Ленина / ул. Октябрьской Революции", x: 30, y: 32},
-    ];
-
-    // Отрисовка линии маршрута на карте
-    const renderRouteLine = (nodes: number[], color: string, width: number = 2) => {
-        const points = nodes.map(nodeId => {
-            const detector = detectorsData.find(d => d.id === nodeId);
-            return detector ? {x: detector.x, y: detector.y} : null;
-        }).filter(p => p !== null);
-
-        if (points.length < 2) return null;
-
-        const pathData = points.reduce((path, point, index) => {
-            if (index === 0) {
-                return `M ${point!.x} ${point!.y}`;
-            }
-            return `${path} L ${point!.x} ${point!.y}`;
-        }, '');
-
-        return (
-            <path
-                d={pathData}
-                fill="none"
-                stroke={color}
-                strokeWidth={width}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity={0.7}
-            />
-        );
-    };
+    useEffect(() => {
+        getCompareData({from: period1From, to: period1To}, {from: period1From, to: period2From})
+            .then(res => {
+                setComparisonData(res);
+            })
+    }, [comparisonMode]);
 
     return (
         <div>
@@ -293,7 +155,7 @@ function ScenarioFour() {
                                 </CardHeader>
                                 <CardContent>
                                     <div className="md:col-span-2">
-                                        <Map/>
+                                        <Map routes={comparisonData?.map(obj => [obj.sensorFrom, obj.sensorTo])}/>
                                     </div>
 
                                     <Separator/>
@@ -301,11 +163,22 @@ function ScenarioFour() {
                                     <div className="grid grid-cols-3 gap-3">
                                         <div className="text-center">
                                             <div className="text-sm text-gray-600">Всего ТС</div>
-                                            <div className="text-xl font-bold text-blue-600">1,547</div>
+                                            <div className="text-xl font-bold text-blue-600">
+                                                {
+                                                    comparisonData?.map(obj => obj.first.carsCount)
+                                                        .reduce((a, b) => a + b)
+                                                }
+                                            </div>
                                         </div>
                                         <div className="text-center">
                                             <div className="text-sm text-gray-600">Интенсивность</div>
-                                            <div className="text-xl font-bold text-blue-600">774 ТС/ч</div>
+                                            <div className="text-xl font-bold text-blue-600">
+                                                {
+                                                    comparisonData?.map(obj => obj.first.averageSpeed)
+                                                        .reduce((a, b) => a + b)
+                                                }
+                                                ТС/ч
+                                            </div>
                                         </div>
                                         <div className="text-center">
                                             <div className="text-sm text-gray-600">Ср. скорость</div>
@@ -325,7 +198,7 @@ function ScenarioFour() {
                                 </CardHeader>
                                 <CardContent>
                                     <div className="md:col-span-2">
-                                        <Map/>
+                                        <Map routes={comparisonData?.map(obj => [obj.sensorFrom, obj.sensorTo])}/>
                                     </div>
 
                                     <Separator/>
@@ -333,7 +206,12 @@ function ScenarioFour() {
                                     <div className="grid grid-cols-3 gap-3">
                                         <div className="text-center">
                                             <div className="text-sm text-gray-600">Всего ТС</div>
-                                            <div className="text-xl font-bold text-orange-600">1,892</div>
+                                            <div className="text-xl font-bold text-orange-600">
+                                                {
+                                                    comparisonData?.map(obj => obj.second.carsCount)
+                                                        .reduce((a, b) => a + b)
+                                                }
+                                            </div>
                                         </div>
                                         <div className="text-center">
                                             <div className="text-sm text-gray-600">Интенсивность</div>

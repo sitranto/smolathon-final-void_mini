@@ -2,11 +2,9 @@
 
 import {ArrowLeft, Shield} from "lucide-react";
 import {Button} from "@/ui/Button";
-import {useRouter} from "next/navigation";
+import {redirect} from "next/navigation";
 
 function Header() {
-    const {replace} = useRouter();
-
     return (
         <div className="mb-6">
             <header className="bg-white shadow-sm border-b">
@@ -33,7 +31,7 @@ function Header() {
                             type="button"
                             onClick={() => {
                                 document.cookie = `token=; path=/`;
-                                replace('/');
+                                redirect("https://void-inc.ru");
                             }}
                             className="!border !border-border !bg-white !text-black hover:!bg-gray-200 py-1.5 px-2.5"
                         >

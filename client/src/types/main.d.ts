@@ -22,3 +22,16 @@ export interface CompanionsData {
     duration: number;
     matchedSensorIds: string[];
 }
+
+export interface CompareData {
+    sensorFrom: string;
+    sensorTo: string;
+    first: {
+        carsCount: number;
+        averageSpeed: number;
+    };
+    second: {
+        carsCount: number;
+        averageSpeed: number;
+    };
+}
