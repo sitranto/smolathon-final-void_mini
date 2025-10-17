@@ -59,18 +59,16 @@ async function drawRoute(map: maplibregl.Map, selectedIds: string[], sensors: Se
     if (map.getSource(sourceId)) map.removeSource(sourceId)
 
     map.addSource(sourceId, {type: 'geojson', data: routeGeo})
-    map.on('style.load', () => {
-        map.addLayer({
-            id: layerId,
-            type: 'line',
-            source: sourceId,
-            layout: {'line-cap': 'round', 'line-join': 'round'},
-            paint: {
-                'line-width': 4,
-                'line-color': ROUTE_COLORS[routeIndex % ROUTE_COLORS.length],
-                'line-opacity': 0.95
-            }
-        })
+    map.addLayer({
+        id: layerId,
+        type: 'line',
+        source: sourceId,
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {
+            'line-width': 4,
+            'line-color': ROUTE_COLORS[routeIndex % ROUTE_COLORS.length],
+            'line-opacity': 0.95
+        }
     })
 
 
