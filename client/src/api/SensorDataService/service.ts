@@ -25,9 +25,12 @@ async function getAllCarsIds() {
  * @param durationMin - nullable. Минимально совместное время движения с {@link carID} в минутах.
  */
 async function getAllCarCompanions(carId: string, countNodeMin?: number, durationMin?: number) {
-    return await apiFetch<CompanionsData[]>(
-        `/SensorData/Companions?carId=${encodeURIComponent(carId)}&CountNodeMin=${countNodeMin}&durationMin=${durationMin}`
-    );
+    if (countNodeMin && durationMin) {
+        return await apiFetch<CompanionsData[]>(
+            `/SensorData/Companions?carId=${encodeURIComponent(carId)}&CountNodeMin=${countNodeMin}&durationMin=${durationMin}`
+        );
+    }
+    return await apiFetch<CompanionsData[]>(`/SensorData/Companions?carId=${encodeURIComponent(carId)}`)
 }
 
 /**
