@@ -9,4 +9,9 @@ public class SensorReadRepository(IReader reader) : ISensorReadRepository, IRepo
 {
     Task<List<Sensor>> ISensorReadRepository.GetAll(CancellationToken cancellationToken)
         => reader.Read<Sensor>().ToListAsync(cancellationToken);
+
+    public async Task<Sensor?> GetSensorById(string sensorId, CancellationToken cancellationToken)
+    {
+        return await reader.Read<Sensor>().FirstOrDefaultAsync(x => x.Id == sensorId, cancellationToken);
+    }
 }
