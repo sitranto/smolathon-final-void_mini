@@ -67,17 +67,18 @@ public class CompanionService(ISensorDataReadRepository sensorDataReadRepository
                     matchedSensors.Add(targetPoint.SensorId);
                 }
             }
-
-            if (matchedSensors.Count >= 2 && start.HasValue && end.HasValue)
+            var list = matchedSensors.Distinct().ToList();
+            
+            if (list.Count >= 2 && start.HasValue && end.HasValue)
             {
                 results.Add(new CompanionResult
                 {
                     TargetCarId = carId,
                     CompanionCarId = group.Key,
-                    MatchedNodesCount = matchedSensors.Count,
+                    MatchedNodesCount = list.Count,
                     StartTime = start.Value,
                     EndTime = end.Value,
-                    MatchedSensorIds = matchedSensors.Distinct().ToList()
+                    MatchedSensorIds = list
                 });
             }
         }
