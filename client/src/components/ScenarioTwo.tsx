@@ -10,6 +10,7 @@ import {ScrollArea} from "@/ui/Scroll-area";
 import {Badge} from "@/ui/Badge";
 import {useMemo, useState} from "react";
 import {MapPin, Play} from "lucide-react";
+import {Map} from "@/components/Map";
 
 type CoMovementResult = {
     vehicleId: number;
@@ -271,31 +272,8 @@ function ScenarioTwo() {
                 </Card>
             </div>
 
-            <div className=" pt-6 gap-6">
-                {/* Карта */}
-                <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle className="flex items-center">
-                            <MapPin className="w-5 h-5 mr-2"/>
-                            Визуализация треков на карте
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div
-                            className="relative w-full h-96 bg-gradient-to-br from-green-50 to-blue-50 rounded-lg border overflow-hidden">
-                            {/* Схематичная карта */}
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                                {/* Дороги */}
-                                <line x1="0" y1="30" x2="100" y2="30" stroke="#cbd5e1" strokeWidth="0.5"/>
-                                <line x1="0" y1="40" x2="100" y2="40" stroke="#94a3b8" strokeWidth="0.8"/>
-                                <line x1="0" y1="50" x2="100" y2="50" stroke="#64748b" strokeWidth="1"/>
-                                <line x1="30" y1="0" x2="30" y2="100" stroke="#cbd5e1" strokeWidth="0.5"/>
-                                <line x1="45" y1="0" x2="45" y2="100" stroke="#94a3b8" strokeWidth="0.8"/>
-                                <line x1="60" y1="0" x2="60" y2="100" stroke="#64748b" strokeWidth="1"/>
-                            </svg>
-                        </div>
-                    </CardContent>
-                </Card>
+            <div className="lg:col-span-2 pt-6">
+                <Map/>
             </div>
         </div>
     );

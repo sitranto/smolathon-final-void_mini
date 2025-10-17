@@ -7,6 +7,7 @@ import {Badge} from "@/ui/Badge";
 import {BarChart3, Gauge, TrendingUp} from "lucide-react";
 import {useState} from "react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/ui/Select";
+import {Map} from "@/components/Map";
 
 
 function ScenarioFour() {
@@ -291,41 +292,8 @@ function ScenarioFour() {
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <div
-                                        className="relative w-full h-80 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border overflow-hidden">
-                                        <svg className="w-full h-full" viewBox="0 0 100 100">
-                                            {/* Дороги */}
-                                            <line x1="0" y1="30" x2="100" y2="30" stroke="#cbd5e1"
-                                                  strokeWidth="0.5"/>
-                                            <line x1="0" y1="40" x2="100" y2="40" stroke="#94a3b8"
-                                                  strokeWidth="0.8"/>
-                                            <line x1="0" y1="50" x2="100" y2="50" stroke="#64748b" strokeWidth="1"/>
-                                            <line x1="30" y1="0" x2="30" y2="100" stroke="#cbd5e1"
-                                                  strokeWidth="0.5"/>
-                                            <line x1="45" y1="0" x2="45" y2="100" stroke="#94a3b8"
-                                                  strokeWidth="0.8"/>
-                                            <line x1="60" y1="0" x2="60" y2="100" stroke="#64748b" strokeWidth="1"/>
-
-                                            {/* Маршруты утра */}
-                                            {topRoutesData.slice(0, 5).map((route, idx) => {
-                                                const strokeWidth = 0.8 + (route.intensity / 114) * 2.5;
-                                                return <g
-                                                    key={`period1-route-${route.id}`}>{renderRouteLine(route.nodes, "#3b82f6", strokeWidth)}</g>;
-                                            })}
-
-                                            {/* Детекторы */}
-                                            {detectorsData.map(detector => (
-                                                <circle
-                                                    key={detector.id}
-                                                    cx={detector.x}
-                                                    cy={detector.y}
-                                                    r="2"
-                                                    fill="#3b82f6"
-                                                    stroke="#fff"
-                                                    strokeWidth="0.5"
-                                                />
-                                            ))}
-                                        </svg>
+                                    <div className="md:col-span-2">
+                                        <Map/>
                                     </div>
 
                                     <Separator/>
@@ -356,41 +324,8 @@ function ScenarioFour() {
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <div
-                                        className="relative w-full h-80 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border overflow-hidden">
-                                        <svg className="w-full h-full" viewBox="0 0 100 100">
-                                            {/* Дороги */}
-                                            <line x1="0" y1="30" x2="100" y2="30" stroke="#cbd5e1"
-                                                  strokeWidth="0.5"/>
-                                            <line x1="0" y1="40" x2="100" y2="40" stroke="#94a3b8"
-                                                  strokeWidth="0.8"/>
-                                            <line x1="0" y1="50" x2="100" y2="50" stroke="#64748b" strokeWidth="1"/>
-                                            <line x1="30" y1="0" x2="30" y2="100" stroke="#cbd5e1"
-                                                  strokeWidth="0.5"/>
-                                            <line x1="45" y1="0" x2="45" y2="100" stroke="#94a3b8"
-                                                  strokeWidth="0.8"/>
-                                            <line x1="60" y1="0" x2="60" y2="100" stroke="#64748b" strokeWidth="1"/>
-
-                                            {/* Маршруты вечера (немного другие) */}
-                                            {topRoutesData.slice(2, 7).map((route, idx) => {
-                                                const strokeWidth = 1 + (route.intensity / 114) * 2.8;
-                                                return <g
-                                                    key={`period2-route-${route.id}`}>{renderRouteLine(route.nodes, "#f97316", strokeWidth)}</g>;
-                                            })}
-
-                                            {/* Детекторы */}
-                                            {detectorsData.map(detector => (
-                                                <circle
-                                                    key={detector.id}
-                                                    cx={detector.x}
-                                                    cy={detector.y}
-                                                    r="2"
-                                                    fill="#f97316"
-                                                    stroke="#fff"
-                                                    strokeWidth="0.5"
-                                                />
-                                            ))}
-                                        </svg>
+                                    <div className="md:col-span-2">
+                                        <Map/>
                                     </div>
 
                                     <Separator/>

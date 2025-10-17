@@ -235,7 +235,7 @@ function Map({companions}: MapProps) {
     }
 
     return (
-        <div style={{height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid #e5e7eb', borderRadius: '12px'}}>
+        <div style={{height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid #e5e7eb', borderRadius: '12px', minHeight: '400px'}}>
             <div ref={mapContainer} style={{flex: 1}}/>
             <div style={{padding: 8, fontSize: 13}}>{status}</div>
         </div>

@@ -7,6 +7,7 @@ import {Car, Gauge, Route, Timer, TrendingUp} from "lucide-react";
 import {ScrollArea} from "@/ui/Scroll-area";
 import {Badge} from "@/ui/Badge";
 import {useMemo, useState} from "react";
+import {Map} from "@/components/Map";
 
 function ScenarioThree() {
     const [timeFrom, setTimeFrom] = useState("08:00");
@@ -263,66 +264,9 @@ function ScenarioThree() {
                   </span>
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <div
-                            className="relative w-full h-96 bg-gradient-to-br from-green-50 to-blue-50 rounded-lg border overflow-hidden">
-                            <svg className="w-full h-full" viewBox="0 0 100 100">
-                                {/* Дороги */}
-                                <line x1="0" y1="30" x2="100" y2="30" stroke="#cbd5e1" strokeWidth="0.5"/>
-                                <line x1="0" y1="40" x2="100" y2="40" stroke="#94a3b8" strokeWidth="0.8"/>
-                                <line x1="0" y1="50" x2="100" y2="50" stroke="#64748b" strokeWidth="1"/>
-                                <line x1="30" y1="0" x2="30" y2="100" stroke="#cbd5e1" strokeWidth="0.5"/>
-                                <line x1="45" y1="0" x2="45" y2="100" stroke="#94a3b8" strokeWidth="0.8"/>
-                                <line x1="60" y1="0" x2="60" y2="100" stroke="#64748b" strokeWidth="1"/>
-
-                                {/* Маршруты */}
-                                {displayedRoutes.map((route, idx) => {
-                                    const isSelected = selectedRoutes.includes(route.id) || selectedRoutes.length === 0;
-                                    if (!isSelected) return null;
-
-                                    const strokeWidth = 0.5 + (route.intensity / 114) * 3;
-                                    return (
-                                        <g key={route.id}>
-                                            {renderRouteLine(route.nodes, route.color, strokeWidth)}
-                                        </g>
-                                    );
-                                })}
-
-                                {/* Детекторы */}
-                                {detectorsData.map(detector => (
-                                    <g key={detector.id}>
-                                        <circle
-                                            cx={detector.x}
-                                            cy={detector.y}
-                                            r="2"
-                                            fill="#10b981"
-                                            stroke="#fff"
-                                            strokeWidth="0.5"
-                                        />
-                                    </g>
-                                ))}
-                            </svg>
-
-                            {/* Легенда интенсивности */}
-                            <div className="absolute bottom-4 right-4 bg-white rounded-lg shadow-md p-3">
-                                <div className="text-xs font-medium mb-2">Интенсивность</div>
-                                <div className="space-y-1">
-                                    <div className="flex items-center space-x-2">
-                                        <div className="w-6 h-0.5 bg-gray-400"></div>
-                                        <span className="text-xs">Низкая</span>
-                                    </div>
-                                    <div className="flex items-center space-x-2">
-                                        <div className="w-6 h-1 bg-gray-600"></div>
-                                        <span className="text-xs">Средняя</span>
-                                    </div>
-                                    <div className="flex items-center space-x-2">
-                                        <div className="w-6 h-1.5 bg-gray-800"></div>
-                                        <span className="text-xs">Высокая</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
+                    <div className="md:col-span-2">
+                        <Map/>
+                    </div>
                 </Card>
 
                 {/* Список маршрутов */}
