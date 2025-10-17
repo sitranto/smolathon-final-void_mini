@@ -11,7 +11,6 @@ namespace TrafficProcessingApi.Web.Controllers;
 /// </summary>
 [ApiController]
 [Route("[controller]")]
-// TODO: ДОБАВИТЬ АВТОРИЗАЦИЮ!!!!!
 public class SensorController(ISensorService sensorService, IMapper mapper) : ControllerBase
 {
     /// <summary>
